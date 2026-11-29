@@ -218,3 +218,10 @@ button[aria-busy='true']::after,
     animation-duration: 2.4s;
   }
 }
+
+/* While a page's code is downloading */
+.md-page-loading {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+}

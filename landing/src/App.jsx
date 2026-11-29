@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
-import { AuthPage } from './AuthPage.jsx';
-import { Dashboard } from './Dashboard.jsx';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Brand } from './Brand.jsx';
 import { InfoPage, Proof } from './Pages.jsx';
-import { Admin } from './Admin.jsx';
-import { AdminConsole } from './AdminConsole.jsx';
-import { Onboarding } from './Onboarding.jsx';
 import { LandingDemo } from './Demo.jsx';
 import { LiveLanding } from './live/LiveLanding.jsx';
-import { Landing } from './Landing.jsx';
 import { Lines, useSite } from './site.jsx';
+import { Loading } from './Feedback.jsx';
+
+// Each part of the app loads only when it is opened, so the landing page stays light.
+const page = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const AuthPage = page(() => import('./AuthPage.jsx'), 'AuthPage');
+const Dashboard = page(() => import('./Dashboard.jsx'), 'Dashboard');
+const Admin = page(() => import('./Admin.jsx'), 'Admin');
+const AdminConsole = page(() => import('./AdminConsole.jsx'), 'AdminConsole');
+const Onboarding = page(() => import('./Onboarding.jsx'), 'Onboarding');
+const Landing = page(() => import('./Landing.jsx'), 'Landing');
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -541,7 +545,7 @@ function LandingPage() {
   );
 }
 
-export function App() {
+function Route() {
   const path = window.location.pathname.replace(/\/$/, '');
   if (path === '/app') return <Dashboard />;
   if (path === '/admin') return <AdminConsole />;
@@ -566,4 +570,18 @@ export function App() {
   if (q.has('classic')) return <LandingPage />;
   if (q.has('v1')) return <Landing />;
   return <LiveLanding page="customer" />;
+}
+
+export function App() {
+  return (
+    <Suspense
+      fallback={
+        <div className="md-page-loading">
+          <Loading label="Loading…" compact />
+        </div>
+      }
+    >
+      <Route />
+    </Suspense>
+  );
 }
