@@ -1,0 +1,160 @@
+/* Design system from the tidy-pixel-lab reference. See tailwind.config.js. */
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/dm-sans';
+
+/* With preflight off, base only adds the --tw-* defaults that blur, shadow and transform
+   utilities need. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --md-background: 0 0% 100%;
+  --md-foreground: 222 47% 11%;
+  --md-card: 210 20% 98%;
+  --md-card-foreground: 222 47% 11%;
+  --md-primary: 145 72% 36%;
+  --md-primary-foreground: 0 0% 100%;
+  --md-secondary: 210 20% 97%;
+  --md-secondary-foreground: 222 47% 11%;
+  --md-muted: 210 20% 97%;
+  --md-muted-foreground: 215 16% 47%;
+  --md-accent: 145 72% 36%;
+  --md-accent-foreground: 0 0% 100%;
+  --md-destructive: 0 84.2% 60.2%;
+  --md-destructive-foreground: 0 0% 100%;
+  --md-border: 210 17% 92%;
+  --md-input: 210 17% 92%;
+  --md-ring: 145 72% 36%;
+  --md-radius: 1rem;
+  --md-dashboard-nav: 220 12% 7%;
+  --md-dashboard-nav-elevated: 220 10% 10%;
+  --md-dashboard-nav-foreground: 220 8% 64%;
+  --md-dashboard-canvas: 220 20% 97%;
+  --md-dashboard-shadow: 220 25% 15%;
+  --md-surface: 210 20% 98%;
+  --md-surface-foreground: 222 47% 11%;
+  --md-emerald: 145 72% 36%;
+  --md-emerald-light: 145 55% 95%;
+}
+/* Dark tokens for redesigned app areas; the landing page (.tw-light) stays light like the reference. */
+:root[data-theme='dark'] .tw:not(.tw-light) {
+  --md-background: 0 0% 4%;
+  --md-foreground: 0 0% 95%;
+  --md-card: 0 0% 7%;
+  --md-card-foreground: 0 0% 95%;
+  --md-secondary: 0 0% 12%;
+  --md-secondary-foreground: 0 0% 95%;
+  --md-muted: 0 0% 12%;
+  --md-muted-foreground: 0 0% 60%;
+  --md-accent: 142 71% 45%;
+  --md-border: 0 0% 15%;
+  --md-input: 0 0% 15%;
+  --md-dashboard-nav: 220 12% 5%;
+  --md-dashboard-nav-elevated: 220 10% 9%;
+  --md-dashboard-canvas: 220 12% 6%;
+  --md-surface: 0 0% 8%;
+  --md-surface-foreground: 0 0% 80%;
+  --md-emerald: 142 71% 50%;
+  --md-emerald-light: 142 40% 12%;
+}
+
+/* A scoped version of Tailwind's reset, only for redesigned areas. */
+.tw {
+  font-family: 'DM Sans Variable', 'DM Sans', sans-serif;
+  color: hsl(var(--md-foreground));
+  -webkit-font-smoothing: antialiased;
+}
+.tw *,
+.tw *::before,
+.tw *::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: hsl(var(--md-border));
+}
+.tw :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', sans-serif;
+}
+.tw :is(p, blockquote, figure, dl, dd, ul, ol) {
+  margin: 0;
+}
+.tw :is(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+.tw a {
+  color: inherit;
+  text-decoration: inherit;
+}
+.tw :is(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.tw button {
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.tw :is(img, svg, video) {
+  display: block;
+  vertical-align: middle;
+}
+.tw img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Scroll reveal (replaces framer-motion's whileInView) */
+.tw .reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
+}
+.tw .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw .reveal,
+  .tw .animate-fade-in {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Language switch rendered by public/i18n.js, styled like the reference LanguageSwitcher. */
+.tw [data-lang-switch] {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  gap: 0;
+  padding: 2px;
+  border: 1px solid hsl(var(--md-border));
+  border-radius: 0.5rem;
+  background: hsl(var(--md-background));
+}
+.tw [data-lang-switch] button {
+  min-width: 32px;
+  height: 28px;
+  min-height: 0;
+  padding: 0 8px;
+  border-radius: 0.375rem;
+  font: 700 11px/1 'DM Sans Variable', 'DM Sans', sans-serif;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: hsl(var(--md-muted-foreground));
+  opacity: 1;
+}
+.tw [data-lang-switch] button[aria-pressed='true'] {
+  background: hsl(var(--md-accent));
+  color: hsl(var(--md-accent-foreground));
+}

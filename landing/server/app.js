@@ -284,7 +284,10 @@ export async function createApp({
     const latest = await one(
       'SELECT data FROM site_revisions ORDER BY created_at DESC, id DESC LIMIT 1',
     );
-    return mergeSite(siteDefaults, latest ? JSON.parse(latest.data) : {});
+    const saved = latest ? JSON.parse(latest.data) : {};
+    // Saved copies of the pre-redesign default palette give way to the new landing palette.
+    if (saved.theme?.light?.primary?.toLowerCase() === '#087658') delete saved.theme;
+    return mergeSite(siteDefaults, saved);
   };
   app.get('/api/site', async (_req, res) => {
     const site = await currentSite();

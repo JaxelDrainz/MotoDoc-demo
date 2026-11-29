@@ -30,7 +30,7 @@
 }
 .as-msg.you {
   justify-self: end;
-  background: var(--green, #087658);
+  background: var(--green, #138546);
   color: #fff;
   border-bottom-right-radius: 4px;
 }
@@ -48,16 +48,16 @@
 }
 .as-chips button {
   padding: 6px 12px;
-  border: 1px solid var(--green, #087658);
+  border: 1px solid var(--green, #138546);
   border-radius: 999px;
   background: #fff;
-  color: var(--green, #087658);
+  color: var(--green, #138546);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 .as-chips button:hover {
-  background: var(--green, #087658);
+  background: var(--green, #138546);
   color: #fff;
 }
 .as-typing {
@@ -68,7 +68,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--green, #087658);
+  background: var(--green, #138546);
   opacity: 0.4;
   animation: as-dot 1s infinite ease-in-out;
 }
@@ -98,14 +98,14 @@
   min-width: 0;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--line, #d7dce0);
+  border: 1px solid var(--line, #dfe4dc);
   border-radius: 999px;
   font: inherit;
   background: #fff;
-  color: var(--ink, #111827);
+  color: var(--ink, #171c18);
 }
 .as-input input:focus {
-  outline: 2px solid var(--green, #087658);
+  outline: 2px solid var(--green, #138546);
   outline-offset: 1px;
 }
 .as-note {

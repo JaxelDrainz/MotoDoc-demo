@@ -288,7 +288,7 @@
   background: #f7f9fa;
 }
 .inv-row-button:focus-visible {
-  outline: 3px solid #4da58b;
+  outline: 3px solid #4f9a6c;
   outline-offset: -3px;
 }
 :root[data-theme='dark'] :is(.dashboard, .dash-dialog) :is(.inv-tabs, .inv-timeline li) {

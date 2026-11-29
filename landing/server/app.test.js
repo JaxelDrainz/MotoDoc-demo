@@ -1077,7 +1077,7 @@ test('only administrators can change site settings, which are versioned and publ
   assert.equal((await driver('/api/auth/me')).data.user.admin, false);
   const anonymous = await fetch(`${base}/api/site`).then((r) => r.json());
   assert.equal(anonymous.site.content.hero.tagline, 'All in one place.');
-  assert.match(anonymous.style.css, /--green:#087658/);
+  assert.match(anonymous.style.css, /--green:#138546/);
   assert.equal((await driver('/api/admin/site')).status, 403);
   assert.equal((await driver('/api/admin/site', { site: {} }, 'PUT')).status, 403);
   const draft = (await admin('/api/admin/site')).data.site;

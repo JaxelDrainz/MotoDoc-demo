@@ -242,7 +242,7 @@ export function AuthPage({ mode }) {
           ? 'Your customers, bookings, and workshop in one place.'
           : 'Your car, your garage, and everything in between.';
   return (
-    <div className={`auth-page auth-${mode}`}>
+    <div className={`auth-page auth-${mode}`} data-role={role}>
       <a className="skip-link" href="#auth-form">
         Skip to form
       </a>

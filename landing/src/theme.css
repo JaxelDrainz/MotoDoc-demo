@@ -1,0 +1,412 @@
+/* MotoDoc app theme, matching the landing page (src/live/): DM Sans text, Anton capitals for big
+   titles, ink-black pill buttons, MotoDoc green #138546 and soft green-grey surfaces.
+   Loaded after every other app stylesheet (see main.jsx), so it restyles without editing them. */
+@import '@fontsource/dm-sans/400.css';
+@import '@fontsource/dm-sans/500.css';
+@import '@fontsource/dm-sans/600.css';
+@import '@fontsource/dm-sans/700.css';
+@import '@fontsource/dm-sans/800.css';
+@import '@fontsource/anton/400.css';
+
+:root {
+  --display: Anton, Impact, 'Arial Narrow', sans-serif;
+  --paper: #fff;
+  --soft: #f3f5f1;
+  --deep: #172219;
+}
+body,
+button,
+input,
+select,
+textarea {
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+body {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Brand: the landing logo mark and heavy wordmark */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+.brand img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* Big titles in Anton capitals, like the landing headlines */
+.dash-page-header h1,
+.auth-story h1,
+.auth-card h1,
+#ob-title,
+.start-dialog h2,
+.info-page h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1.04;
+}
+/* Section titles: DM Sans bold, tight, like "Muutama napautus. Selkeä seuraava askel." */
+.dash-section-heading h2,
+.dash-subheading,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+.dash-section-heading h2 {
+  font-weight: 700;
+}
+
+/* Eyebrows: small, plain, no shouting */
+.eyebrow,
+.dash-page-header .eyebrow,
+.auth-story .eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--green);
+}
+
+/* Buttons: pills. Primary is ink black, like "Etsi korjaamo". */
+.button,
+.button-small,
+.admin-primary {
+  border-radius: 999px;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 46px;
+  padding: 12px 22px;
+}
+.button-small {
+  font-size: 13px;
+  min-height: 40px;
+  padding: 10px 18px;
+}
+.button:hover,
+.admin-primary:hover {
+  background: #2c352d;
+  border-color: #2c352d;
+}
+.button:active,
+.dash-secondary:active {
+  transform: scale(0.98);
+}
+.button-outline,
+.button-white,
+.dash-secondary,
+.admin-secondary {
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-weight: 700;
+}
+.button-outline:hover,
+.button-white:hover,
+.dash-secondary:hover,
+.admin-secondary:hover {
+  background: #e3e6e0;
+  border-color: #e3e6e0;
+  color: var(--ink);
+}
+.dash-text-button {
+  font-weight: 700;
+  color: var(--ink);
+}
+.dash-text-button:hover {
+  color: var(--green);
+}
+.icon-button {
+  border-radius: 999px;
+}
+/* Busy buttons dim and show progress, so every tap gets feedback */
+button[aria-busy='true'],
+.button[aria-busy='true'] {
+  opacity: 0.7;
+  cursor: progress;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Inputs: soft fields with an ink focus ring */
+input:not([type='checkbox'], [type='radio'], [type='range']),
+select,
+textarea {
+  border-radius: 10px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* App top bar, like the landing header */
+.dash-sidebar {
+  background: #fff;
+  border-bottom: 1px solid #eceee9;
+}
+.dash-sidebar > .brand {
+  font-size: 27px;
+}
+.dash-sidebar nav a,
+.dash-sidebar nav button {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Page header: a plain Anton title on the page… */
+.dash-page-header {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 8px 0 6px;
+  margin-bottom: 26px;
+}
+.dash-page-header::before {
+  content: none;
+}
+.dash-page-header h1 {
+  font-size: clamp(34px, 4.4vw, 52px);
+  margin-top: 6px;
+}
+.dash-page-header p {
+  font-size: 16px;
+  margin-top: 8px;
+}
+/* …and on the home screen, a photo hero like the landing slideshow */
+.dash-page-header.is-home {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 40px 44px;
+  border-radius: 4px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgb(15 22 16 / 82%) 0%, rgb(15 22 16 / 45%) 55%, rgb(15 22 16 / 5%) 100%),
+    url('/landing/assets/care-reminder.webp') center 35% / cover no-repeat,
+    var(--deep);
+}
+.dash-page-header.is-home[data-role='garage'] {
+  background:
+    linear-gradient(90deg, rgb(15 22 16 / 82%) 0%, rgb(15 22 16 / 45%) 55%, rgb(15 22 16 / 5%) 100%),
+    url('/landing/assets/garage-owner.webp') center 30% / cover no-repeat,
+    var(--deep);
+}
+.dash-page-header.is-home h1 {
+  color: #fff;
+  font-size: clamp(40px, 5.4vw, 64px);
+}
+.dash-page-header.is-home p,
+.dash-page-header.is-home .eyebrow,
+.dash-page-header.is-home .dash-connected {
+  color: rgb(255 255 255 / 86%);
+}
+
+/* Cards: flat white blocks on the soft surface */
+.dash-stats article,
+.dash-list,
+.dash-tile,
+.dash-empty,
+.dash-overview-note,
+.auth-card {
+  border-color: #e3e8df;
+  box-shadow: none;
+}
+
+/* Small screens: keep titles big but on one or two lines */
+@media (max-width: 700px) {
+  .dash-page-header.is-home {
+    min-height: 260px;
+    padding: 28px 22px;
+  }
+  .dash-page-header h1 {
+    font-size: 34px;
+  }
+  .button {
+    min-height: 44px;
+  }
+}
+
+/* Dark mode keeps the same shapes, with the dark palette from siteCore.js */
+:root[data-theme='dark'] .brand,
+:root[data-theme='dark'] .dash-text-button {
+  color: var(--ink);
+}
+:root[data-theme='dark'] .dash-sidebar {
+  background: var(--surface);
+  border-bottom-color: var(--line);
+}
+:root[data-theme='dark'] .button,
+:root[data-theme='dark'] .admin-primary {
+  background: #e9eee7;
+  border-color: #e9eee7;
+  color: #171c18;
+}
+:root[data-theme='dark'] .button-outline,
+:root[data-theme='dark'] .button-white,
+:root[data-theme='dark'] .dash-secondary,
+:root[data-theme='dark'] .admin-secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+/* Sign-in and sign-up: a landing photo on the left, the form on the right */
+.auth-page {
+  background: #fff;
+}
+.auth-page .auth-header {
+  width: 100%;
+  min-height: 68px;
+  padding: 0 3.5vw;
+  border-bottom: 1px solid #eceee9;
+}
+.auth-page .auth-mechanic {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .auth-page .auth-stage {
+    width: 100%;
+    min-height: calc(100dvh - 68px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    padding: 0;
+  }
+  .auth-page .auth-story {
+    position: relative;
+    inset: auto;
+    width: auto;
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 56px 5vw 64px;
+    color: #fff;
+    background:
+      linear-gradient(0deg, rgb(12 18 13 / 80%) 0%, rgb(12 18 13 / 30%) 55%, rgb(12 18 13 / 0%) 100%),
+      url('/landing/assets/care-trusted.webp') center / cover no-repeat,
+      var(--deep);
+  }
+  .auth-page[data-role='garage'] .auth-story {
+    background:
+      linear-gradient(0deg, rgb(12 18 13 / 80%) 0%, rgb(12 18 13 / 30%) 55%, rgb(12 18 13 / 0%) 100%),
+      url('/landing/assets/garage-owner.webp') center 30% / cover no-repeat,
+      var(--deep);
+  }
+  .auth-page .auth-card {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: center;
+    margin: 48px 24px;
+  }
+}
+.auth-page .auth-story h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1.04;
+  font-size: clamp(40px, 4.6vw, 64px);
+}
+@media (min-width: 1001px) {
+  .auth-page .auth-story p,
+  .auth-page .auth-story .eyebrow,
+  .auth-page .auth-story-signoff {
+    color: rgb(255 255 255 / 88%);
+    max-width: 420px;
+  }
+  .auth-page .auth-story-signoff > span {
+    background: #fff;
+  }
+}
+.auth-page .auth-card {
+  border-radius: 14px;
+}
+.auth-page .auth-card h1 {
+  font-size: 40px;
+}
+@media (min-width: 1001px) {
+  /* The photo stays in view while the form scrolls */
+  .auth-page .auth-story {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: calc(100dvh - 68px);
+  }
+}
+@media (max-width: 1000px) {
+  /* Phones and tablets: a short photo banner above the form */
+  .auth-page .auth-stage,
+  .auth-page.auth-signup .auth-stage {
+    width: calc(100% - 40px);
+    min-height: 0;
+    padding: 20px 0 40px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+  .auth-page .auth-story {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100%;
+    min-height: 210px;
+    padding: 22px;
+    border-radius: 4px;
+    color: #fff;
+    background:
+      linear-gradient(0deg, rgb(12 18 13 / 82%) 0%, rgb(12 18 13 / 20%) 70%),
+      url('/landing/assets/care-trusted.webp') center 30% / cover no-repeat,
+      var(--deep);
+  }
+  .auth-page[data-role='garage'] .auth-story {
+    background:
+      linear-gradient(0deg, rgb(12 18 13 / 82%) 0%, rgb(12 18 13 / 20%) 70%),
+      url('/landing/assets/garage-owner.webp') center 25% / cover no-repeat,
+      var(--deep);
+  }
+  .auth-page .auth-story h2 {
+    font-size: 34px;
+  }
+  .auth-page .auth-story p,
+  .auth-page .auth-story-signoff {
+    display: none;
+  }
+  .auth-page .auth-story .eyebrow {
+    color: rgb(255 255 255 / 88%);
+    margin-bottom: 8px;
+  }
+  .auth-page .auth-card {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+}
+:root[data-theme='dark'] .dashboard .dash-page-header:not(.is-home) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}

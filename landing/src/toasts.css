@@ -18,7 +18,7 @@
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 14px 40px #10251c24;
-  color: #111827;
+  color: #171c18;
   font-size: 15px;
   line-height: 1.45;
   pointer-events: auto;
@@ -27,7 +27,7 @@
 .toast > svg {
   flex-shrink: 0;
   margin-top: 1px;
-  color: #087658;
+  color: #138546;
 }
 .toast > span {
   flex: 1;
@@ -39,7 +39,7 @@
   padding: 5px 9px;
   border-radius: 999px;
   background: #e6f4ed;
-  color: #087658;
+  color: #138546;
   font-size: 13px;
   font-weight: 650;
 }
@@ -57,7 +57,7 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  color: #626a72;
+  color: #667160;
 }
 .toast > button:hover {
   background: #f1f4f3;
@@ -77,7 +77,7 @@
 :root[data-theme='dark']:has(.dashboard) .toast {
   border-color: #26332d;
   background: #1a2520;
-  color: #e7efe9;
+  color: #e9eee7;
 }
 :root[data-theme='dark']:has(.dashboard) .toast > svg {
   color: #34d399;

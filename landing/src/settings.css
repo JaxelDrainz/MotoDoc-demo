@@ -5,7 +5,7 @@
 }
 .set-card {
   background: #fff;
-  border: 1px solid var(--line, #d7dce0);
+  border: 1px solid var(--line, #dfe4dc);
   border-radius: 12px;
   padding: 20px;
 }
@@ -16,7 +16,7 @@
 .set-hint {
   margin: 0 0 14px;
   font-size: 13px;
-  color: var(--muted, #626a72);
+  color: var(--muted, #667160);
 }
 .set-grid {
   display: grid;
@@ -36,7 +36,7 @@
 .set-field input {
   min-height: 42px;
   padding: 0 12px;
-  border: 1px solid var(--line, #d7dce0);
+  border: 1px solid var(--line, #dfe4dc);
   border-radius: 10px;
   font: inherit;
   background: #fff;
@@ -44,14 +44,14 @@
 }
 .set-field input:disabled {
   background: #f1f4f6;
-  color: var(--muted, #626a72);
+  color: var(--muted, #667160);
 }
 .set-field input[aria-invalid='true'] {
   border-color: #b42318;
 }
 .set-field small {
   font-size: 12px;
-  color: var(--muted, #626a72);
+  color: var(--muted, #667160);
 }
 .set-error,
 .set-field small.set-error {
@@ -82,7 +82,7 @@
 }
 .set-switch small {
   font-size: 13px;
-  color: var(--muted, #626a72);
+  color: var(--muted, #667160);
 }
 .set-switch.static {
   cursor: default;
@@ -91,7 +91,7 @@
   font-style: normal;
   font-size: 12px;
   font-weight: 600;
-  color: var(--green, #087658);
+  color: var(--green, #138546);
   white-space: nowrap;
 }
 .set-switch input {
@@ -117,7 +117,7 @@
   transition: transform var(--motion-fast, 150ms) var(--motion-ease, ease);
 }
 .set-switch input:checked {
-  background: var(--green, #087658);
+  background: var(--green, #138546);
 }
 .set-switch input:checked::after {
   transform: translateX(16px);
@@ -125,7 +125,7 @@
 .set-switch input:focus-visible,
 .set-link:focus-visible,
 .set-delete:focus-visible {
-  outline: 3px solid #4da58b;
+  outline: 3px solid #4f9a6c;
   outline-offset: 2px;
 }
 .set-sound {
@@ -141,7 +141,7 @@
 .set-link {
   border: 0;
   background: none;
-  color: var(--green, #087658);
+  color: var(--green, #138546);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -159,7 +159,7 @@
 .set-actions small {
   margin: 0;
   font-size: 13px;
-  color: var(--muted, #626a72);
+  color: var(--muted, #667160);
   flex: 1;
   min-width: 200px;
 }
@@ -188,7 +188,7 @@
 .set-confirm p {
   margin: 6px 0 12px;
   font-size: 14px;
-  color: var(--muted, #626a72);
+  color: var(--muted, #667160);
 }
 :root[data-theme='dark'] .dashboard :is(.set-card, .set-field input) {
   background: #141d19;
@@ -206,7 +206,7 @@
 }
 .set-field textarea {
   padding: 10px 12px;
-  border: 1px solid var(--line, #d7dce0);
+  border: 1px solid var(--line, #dfe4dc);
   border-radius: 10px;
   font: inherit;
   background: #fff;

@@ -18,7 +18,7 @@ export const demoRoles = [
   ['admin', ShieldCheckIcon, 'MotoDoc admin', 'MotoDoc admin'],
 ];
 
-async function enter(persona) {
+export async function enterDemo(persona) {
   const result = await api('/demo', { method: 'POST', body: { persona } });
   let intro = ['driver', 'driver-basic', 'garage'].includes(persona);
   try {
@@ -34,7 +34,7 @@ async function enter(persona) {
   location.assign(intro ? '/onboarding?demo=1' : result.redirect);
 }
 
-const TRY = {
+export const TRY = {
   driver: 'Book in 6 steps, track a repair, chat with your mechanic, claim a Fuel Day pass.',
   'driver-basic':
     'See MotoDoc before joining: compare garage memberships and request emergency help.',
@@ -66,7 +66,7 @@ export function LandingDemo() {
               onClick={async () => {
                 setBusy(persona);
                 try {
-                  await enter(persona);
+                  await enterDemo(persona);
                 } catch (error) {
                   toast(error.message, 'error');
                   setBusy('');
@@ -100,7 +100,7 @@ export function DemoAccounts({ disabled }) {
             onClick={async () => {
               setBusy(persona);
               try {
-                await enter(persona);
+                await enterDemo(persona);
               } catch (error) {
                 toast(error.message, 'error');
                 setBusy('');

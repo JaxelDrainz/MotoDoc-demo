@@ -7,6 +7,8 @@ import { Admin } from './Admin.jsx';
 import { AdminConsole } from './AdminConsole.jsx';
 import { Onboarding } from './Onboarding.jsx';
 import { LandingDemo } from './Demo.jsx';
+import { LiveLanding } from './live/LiveLanding.jsx';
+import { Landing } from './Landing.jsx';
 import { Lines, useSite } from './site.jsx';
 import {
   ArrowRightIcon,
@@ -558,5 +560,10 @@ export function App() {
   }
   if (path === '/signup') return <AuthPage mode="signup" />;
   if (path === '/forgot-password') return <AuthPage mode="recovery" />;
-  return <LandingPage />;
+  if (path === '/garages') return <LiveLanding page="garage" />;
+  // The live-site design is the landing page. ?classic and ?v1 keep the earlier versions for comparison.
+  const q = new URLSearchParams(location.search);
+  if (q.has('classic')) return <LandingPage />;
+  if (q.has('v1')) return <Landing />;
+  return <LiveLanding page="customer" />;
 }

@@ -50,7 +50,7 @@
   transform: translateX(18px);
 }
 .gt-online input:focus-visible {
-  outline: 3px solid #4da58b;
+  outline: 3px solid #4f9a6c;
   outline-offset: 2px;
 }
 .gt-pill {

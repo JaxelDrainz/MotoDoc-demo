@@ -83,8 +83,8 @@
 }
 :root[data-theme='dark'] .team-gate {
   background: #0d1512;
-  color: #e7efe9;
-  --ink: #e7efe9;
+  color: #e9eee7;
+  --ink: #e9eee7;
   --muted: #9aa9a1;
   --line: #26332d;
   --green: #34d399;

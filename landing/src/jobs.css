@@ -67,7 +67,7 @@
 .job-banner.green {
   background: var(--mint);
   border-color: var(--green);
-  color: var(--green-dark, #065c45);
+  color: var(--green-dark, #0e6a37);
 }
 .job-facts {
   display: grid;

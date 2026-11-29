@@ -205,7 +205,7 @@ span.dash-status {
   background: #0d1512;
 }
 :root[data-theme='dark'] :is(.dashboard, .dash-dialog, .dash-more, .dash-fault, .md-splash) {
-  --ink: #e7efe9;
+  --ink: #e9eee7;
   --muted: #9aa9a1;
   --line: #26332d;
   --green: #34d399;
@@ -240,7 +240,7 @@ span.dash-status {
 }
 :root[data-theme='dark'] .dashboard .brand,
 :root[data-theme='dark'] .md-splash {
-  color: #e7efe9;
+  color: #e9eee7;
 }
 :root[data-theme='dark'] .dash-sidebar nav :is(a, .dash-more-button) {
   color: #9aa9a1;
@@ -248,7 +248,7 @@ span.dash-status {
 :root[data-theme='dark'] .dash-sidebar nav :is(a, .dash-more-button).active,
 :root[data-theme='dark'] .dashboard .icon-button,
 :root[data-theme='dark'] .dash-dialog .icon-button {
-  color: #e7efe9;
+  color: #e9eee7;
 }
 :root[data-theme='dark'] :is(.dash-main, .dash-dialog) :is(.button, .dash-secondary),
 :root[data-theme='dark'] .dash-fault .button {
@@ -260,7 +260,7 @@ span.dash-status {
 :root[data-theme='dark'] .dash-slots button {
   background: #0d1512;
   border-color: #33433b;
-  color: #e7efe9;
+  color: #e9eee7;
 }
 :root[data-theme='dark'] .dash-slots button[aria-pressed='true'] {
   background: var(--green);

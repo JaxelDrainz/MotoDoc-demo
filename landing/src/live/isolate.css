@@ -1,0 +1,7 @@
+/* The live-site pages bring their own styles. Undo the app's global rules (styles.css:
+   h2, .eyebrow, .section, img, button…) inside them, so only customer.css / garage.css apply.
+   Loaded before those files; their rules are at least as specific, so they still win. */
+.mdl-customer *,
+.mdl-garage * {
+  all: revert;
+}

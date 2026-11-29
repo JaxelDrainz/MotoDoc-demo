@@ -14,9 +14,8 @@
       const saved = localStorage.getItem(LANG_KEY);
       if (saved in NAMES) return saved;
     } catch {}
-    return (navigator.languages || [navigator.language]).some((code) => /^fi\b/i.test(code))
-      ? 'fi'
-      : 'en';
+    // Finnish is the default for everyone until they pick English.
+    return 'fi';
   };
   let lang = preview && params.get('lang') in NAMES ? params.get('lang') : detect();
   root.lang = lang;
@@ -314,7 +313,7 @@
   const style = document.createElement('style');
   style.textContent = `[data-lang-switch]{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line,#d7dce0);border-radius:999px;background:transparent;vertical-align:middle}
 [data-lang-switch] button{min-width:34px;min-height:28px;padding:0 8px;border:0;border-radius:999px;background:none;color:inherit;font:600 12px/1 Inter Variable,Inter,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;opacity:.7}
-[data-lang-switch] button[aria-pressed="true"]{background:var(--green,#087658);color:#fff;opacity:1}
+[data-lang-switch] button[aria-pressed="true"]{background:var(--green,#138546);color:#fff;opacity:1}
 [data-lang-switch] button:focus-visible{outline:3px solid #4da58b;outline-offset:2px}
 [data-md-term]{text-decoration:underline dotted;text-decoration-color:currentColor;text-underline-offset:3px;cursor:help}
 #md-term-tip{position:fixed;z-index:2147483645;max-width:280px;padding:10px 12px;border-radius:10px;background:#111827;color:#fff;font:400 13px/1.5 Inter Variable,Inter,system-ui,sans-serif;box-shadow:0 10px 30px #0003;pointer-events:none}

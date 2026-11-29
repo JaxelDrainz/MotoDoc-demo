@@ -1,18 +1,18 @@
 .demo-accounts {
   margin-top: 22px;
   padding-top: 18px;
-  border-top: 1px solid var(--line, #d7dce0);
+  border-top: 1px solid var(--line, #dfe4dc);
 }
 .demo-accounts h2 {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-  color: var(--ink, #111827);
+  color: var(--ink, #171c18);
 }
 .demo-accounts p {
   margin: 4px 0 12px;
   font-size: 13px;
-  color: var(--muted, #626a72);
+  color: var(--muted, #667160);
 }
 .demo-accounts-grid {
   display: grid;
@@ -25,10 +25,10 @@
   gap: 8px;
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid var(--line, #d7dce0);
+  border: 1px solid var(--line, #dfe4dc);
   border-radius: 12px;
   background: #fff;
-  color: var(--ink, #111827);
+  color: var(--ink, #171c18);
   font: inherit;
   font-size: 13px;
   text-align: left;
@@ -39,14 +39,14 @@
 }
 .demo-accounts-grid button svg {
   flex-shrink: 0;
-  color: var(--green, #087658);
+  color: var(--green, #138546);
 }
 .demo-accounts-grid button:hover:not(:disabled) {
-  border-color: var(--green, #087658);
-  background: var(--mint, #eef8f3);
+  border-color: var(--green, #138546);
+  background: var(--mint, #eff3eb);
 }
 .demo-accounts-grid button:focus-visible {
-  outline: 3px solid #4da58b;
+  outline: 3px solid #4f9a6c;
   outline-offset: 2px;
 }
 .demo-accounts-grid button:disabled {
@@ -68,16 +68,16 @@
   gap: 8px 12px;
   margin-bottom: 18px;
   padding: 10px 14px;
-  border: 1px dashed var(--green, #087658);
+  border: 1px dashed var(--green, #138546);
   border-radius: 12px;
-  background: var(--mint, #eef8f3);
-  color: var(--ink, #111827);
+  background: var(--mint, #eff3eb);
+  color: var(--ink, #171c18);
   font-size: 13px;
 }
 .demo-bar-badge {
   padding: 2px 9px;
   border-radius: 999px;
-  background: var(--green, #087658);
+  background: var(--green, #138546);
   color: #fff;
   font-size: 11px;
   font-weight: 600;
@@ -86,7 +86,7 @@
 }
 .demo-bar p {
   margin: 0;
-  color: var(--muted, #626a72);
+  color: var(--muted, #667160);
 }
 .demo-bar label {
   display: inline-flex;
@@ -97,10 +97,10 @@
 .demo-bar select {
   min-height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--line, #d7dce0);
+  border: 1px solid var(--line, #dfe4dc);
   border-radius: 999px;
   background: #fff;
-  color: var(--ink, #111827);
+  color: var(--ink, #171c18);
   font: inherit;
   font-size: 13px;
 }
@@ -119,7 +119,7 @@
   margin: 0;
 }
 .landing-demo {
-  background: var(--surface, #f4f8fa);
+  background: var(--surface, #f3f5f1);
 }
 .landing-demo-grid {
   display: grid;
@@ -132,10 +132,10 @@
   align-content: start;
   gap: 8px;
   padding: 22px 20px;
-  border: 1px solid var(--line, #d7dce0);
+  border: 1px solid var(--line, #dfe4dc);
   border-radius: 12px;
   background: #fff;
-  color: var(--ink, #111827);
+  color: var(--ink, #171c18);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -144,7 +144,7 @@
     transform var(--motion-fast, 150ms) var(--motion-ease, ease);
 }
 .landing-demo-grid button svg {
-  color: var(--green, #087658);
+  color: var(--green, #138546);
 }
 .landing-demo-grid button strong {
   font-size: 16px;
@@ -152,14 +152,14 @@
 .landing-demo-grid button span {
   font-size: 14px;
   line-height: 1.45;
-  color: var(--muted, #626a72);
+  color: var(--muted, #667160);
 }
 .landing-demo-grid button:hover:not(:disabled) {
-  border-color: var(--green, #087658);
+  border-color: var(--green, #138546);
   transform: translateY(-2px);
 }
 .landing-demo-grid button:focus-visible {
-  outline: 3px solid #4da58b;
+  outline: 3px solid #4f9a6c;
   outline-offset: 2px;
 }
 .landing-demo-grid button:disabled {
@@ -190,7 +190,7 @@
   bottom: 0;
   height: 2px;
   border-radius: 2px;
-  background: var(--green, #087658);
+  background: var(--green, #138546);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 200ms var(--motion-ease, ease);
@@ -205,8 +205,8 @@
   gap: 6px;
   padding: 7px 14px 7px 11px;
   border-radius: 999px;
-  background: var(--mint, #eaf6f0);
-  color: var(--green, #087658);
+  background: var(--mint, #e9eee7);
+  color: var(--green, #138546);
   font-weight: 600;
   white-space: nowrap;
   transition:
@@ -215,7 +215,7 @@
 }
 .desktop-nav .nav-demo:hover {
   background: #d6efe3;
-  color: var(--green-dark, #065c45);
+  color: var(--green-dark, #0e6a37);
   transform: translateY(-1px);
 }
 @media (prefers-reduced-motion: reduce) {

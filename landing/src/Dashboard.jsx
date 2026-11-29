@@ -1390,7 +1390,7 @@ export function Dashboard() {
     return (
       <main className="md-splash">
         <div className="md-splash-logo">
-          <img src="/assets/motodoc-logo.svg" alt="" />
+          <img src="/landing/assets/motodoc-logo.png" alt="" />
         </div>
         <p className="md-splash-name">MotoDoc</p>
         <div className="md-splash-pixels" aria-hidden="true">
@@ -1518,9 +1518,12 @@ export function Dashboard() {
       </aside>
       <main className="dash-main" key={selected}>
         {user.demo && <DemoBar persona={user.demo} />}
-        <header className="dash-page-header">
+        <header
+          className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
+          data-role={isGarage ? 'garage' : 'driver'}
+        >
           <div>
-            <span className="eyebrow">YOUR MOTODOC</span>
+            <span className="eyebrow">Your MotoDoc</span>
             <h1>
               {selected === 'overview'
                 ? `Hello, ${user.name.split(' ')[0]}.`
