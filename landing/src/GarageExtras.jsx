@@ -1,3 +1,4 @@
+import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { StarIcon } from '@phosphor-icons/react';
 import { api } from './api.js';
@@ -316,7 +317,7 @@ export function ReviewsPanel({ open }) {
   useEffect(() => {
     load();
   }, [load]);
-  if (!data) return <p className="dash-help">Loading reviews…</p>;
+  if (!data) return <Loading label="Loading reviews…" />;
   const total = data.breakdown.reduce((s, [, n]) => s + n, 0);
   const needReply = data.reviews.filter((r) => !r.reply && !r.hidden);
   const list = filter === 'reply' ? needReply : data.reviews;

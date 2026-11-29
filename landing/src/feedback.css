@@ -1,0 +1,220 @@
+/* Loading and error feedback (Feedback.jsx), in the landing page style. */
+
+/* Thin bar across the top while a request is in flight */
+.md-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.md-progress.is-on {
+  opacity: 1;
+}
+.md-progress span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: var(--green, #138546);
+  border-radius: 0 3px 3px 0;
+  animation: md-progress 1.1s ease-in-out infinite;
+}
+@keyframes md-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+/* The button that started a request shows a spinner and can't be pressed twice */
+button[aria-busy='true'],
+.button[aria-busy='true'] {
+  position: relative;
+  pointer-events: none;
+  color: transparent !important;
+}
+button[aria-busy='true'] > *,
+.button[aria-busy='true'] > * {
+  visibility: hidden;
+}
+button[aria-busy='true']::after,
+.button[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-color: var(--busy-color, #171c18) var(--busy-color, #171c18) transparent transparent;
+  opacity: 0.85;
+  animation: md-spin 0.7s linear infinite;
+}
+.button[aria-busy='true'],
+.admin-primary[aria-busy='true'],
+.auth-submit[aria-busy='true'] {
+  --busy-color: #fff;
+}
+@keyframes md-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Offline notice, pinned to the bottom like a phone notification */
+.md-offline {
+  position: fixed;
+  left: 50%;
+  top: 14px;
+  z-index: 150;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: #171c18;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px #00140833;
+  animation: md-drop 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes md-drop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+
+/* Loading placeholder for pages and panels */
+.md-loading {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px 10px;
+  padding: 22px 24px;
+  margin: 8px 0;
+  border: 1px solid #e3e8df;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted, #667160);
+  font-size: 14px;
+}
+.md-loading.compact {
+  border: 0;
+  background: none;
+  padding: 10px 0;
+}
+.md-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #dfe4dc;
+  border-top-color: var(--green, #138546);
+  animation: md-spin 0.7s linear infinite;
+}
+.md-loading-rows {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+}
+.md-loading-rows span {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef1ec 0%, #f6f8f4 50%, #eef1ec 100%) 0 0 / 200% 100%;
+  animation: md-shimmer 1.3s ease-in-out infinite;
+}
+@keyframes md-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Error boxes: icon, plain message, and a clear retry */
+.dash-error,
+.auth-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid #f0d3cd;
+  border-left: 3px solid #c2412d;
+  background: #fdf4f2;
+  color: #7a2e22;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.55;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.md-error > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #c2412d;
+}
+.md-error > span,
+.dash-error > span {
+  flex: 1;
+}
+.dash-error button,
+.md-error-retry {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid #e6c4bd;
+  border-radius: 999px;
+  background: #fff;
+  color: #7a2e22;
+  font-size: 13px;
+  font-weight: 700;
+}
+.dash-error button:hover,
+.md-error-retry:hover {
+  background: #fbe9e5;
+}
+
+:root[data-theme='dark'] .md-loading {
+  background: #171d18;
+  border-color: #2a332b;
+}
+:root[data-theme='dark'] .md-loading-rows span {
+  background: linear-gradient(90deg, #222a23 0%, #2b342c 50%, #222a23 100%) 0 0 / 200% 100%;
+}
+:root[data-theme='dark'] :is(.dash-error, .auth-error) {
+  background: #2a1714;
+  border-color: #4a2620;
+  border-left-color: #e2715e;
+  color: #f3c7bf;
+}
+:root[data-theme='dark'] :is(.dash-error button, .md-error-retry) {
+  background: transparent;
+  border-color: #4a2620;
+  color: #f3c7bf;
+}
+:root[data-theme='dark'] button[aria-busy='true'] {
+  --busy-color: #e9eee7;
+}
+:root[data-theme='dark'] .button[aria-busy='true'] {
+  --busy-color: #171c18;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-progress span,
+  .md-spinner,
+  .md-loading-rows span,
+  button[aria-busy='true']::after {
+    animation-duration: 2.4s;
+  }
+}

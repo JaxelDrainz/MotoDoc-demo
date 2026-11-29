@@ -1,3 +1,4 @@
+import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CalendarXIcon, ClockIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
 import { api } from './api.js';
@@ -414,7 +415,7 @@ export function ServicesPanel({ open, canEdit }) {
         after inspection.
       </p>
       {items === null ? (
-        <p className="dash-help">Loading…</p>
+        <Loading label="Loading…" />
       ) : (
         <div className="dash-list">
           {items.map((s) => (

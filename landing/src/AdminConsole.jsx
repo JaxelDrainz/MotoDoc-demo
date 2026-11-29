@@ -1,3 +1,4 @@
+import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRightIcon,
@@ -177,7 +178,7 @@ export function AdminConsole() {
     );
 
   const body = () => {
-    if (!loaded || loaded.key !== key) return <p className="dash-help">Loading…</p>;
+    if (!loaded || loaded.key !== key) return <Loading label="Loading…" />;
     const data = loaded.value;
     if (key === 'overview') {
       const t = data.tiles;

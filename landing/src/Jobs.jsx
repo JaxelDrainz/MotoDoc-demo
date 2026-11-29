@@ -1,3 +1,4 @@
+import { Loading } from './Feedback.jsx';
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 import './jobs.css';
@@ -200,7 +201,7 @@ export function JobDetails({ booking, isGarage }) {
       )}
       <h3>Activity</h3>
       {events === null ? (
-        <p className="dash-help">Loading…</p>
+        <Loading label="Loading…" />
       ) : (
         <ol className="job-timeline">
           {events.map((e) => (

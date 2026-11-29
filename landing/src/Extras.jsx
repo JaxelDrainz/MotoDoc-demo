@@ -1,3 +1,4 @@
+import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import {
   CalendarCheckIcon,
@@ -49,7 +50,7 @@ function useLoad(path) {
 export function PlanPanel({ open }) {
   const [info, load] = useLoad('/subscription');
   const [yearly, setYearly] = useState(false);
-  if (!info) return <p className="dash-help">Loading your plan…</p>;
+  if (!info) return <Loading label="Loading your plan…" />;
   const features = PLAN_FEATURES[info.role];
   const month = info.price_month;
   const year = Math.round(month * 10 * 100) / 100;
@@ -263,7 +264,7 @@ export function RecommendationsPanel({ navigate }) {
 
 export function InspectionsPanel({ open }) {
   const [cars] = useLoad('/recommendations');
-  if (!cars) return <p className="dash-help">Loading…</p>;
+  if (!cars) return <Loading label="Loading…" />;
   const remind = (c) =>
     open({
       silent: true,
@@ -369,7 +370,7 @@ export function ReferPanel({ user }) {
   const [info, load] = useLoad('/referrals');
   const [form, setForm] = useState({ email: '', kind: 'driver' });
   const [busy, setBusy] = useState(false);
-  if (!info) return <p className="dash-help">Loading…</p>;
+  if (!info) return <Loading label="Loading…" />;
   const link = (kind) => `${location.origin}/join?ref=${info.code}&as=${kind}`;
   const copy = async (kind) => {
     try {

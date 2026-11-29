@@ -1,3 +1,4 @@
+import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRightIcon,
@@ -220,7 +221,7 @@ export function TeamPanel({ open, user }) {
         {error}
       </p>
     );
-  if (!team) return <p className="dash-help">Loading your team…</p>;
+  if (!team) return <Loading label="Loading your team…" />;
   const people = [team.owner, ...team.members];
   const rows = [...people, ...team.invites];
   return (

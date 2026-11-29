@@ -1,3 +1,4 @@
+import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import {
@@ -245,7 +246,7 @@ export function AdminFuelDay({ open }) {
   useEffect(() => {
     if (code) lookup(code);
   }, []);
-  if (!state || !form) return <p className="dash-help">Loading…</p>;
+  if (!state || !form) return <Loading label="Loading…" />;
 
   const day = creating ? null : state.day;
   const body = () => ({ ...form, amount: Number(form.amount), cap: Number(form.cap) });

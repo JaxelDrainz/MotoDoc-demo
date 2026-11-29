@@ -1,3 +1,4 @@
+import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRightIcon,
@@ -386,7 +387,7 @@ export function GarageMemberships({ data, open, user }) {
   useEffect(() => {
     load();
   }, [load, data.memberships]);
-  if (!info) return <p className="dash-help">Loading your membership…</p>;
+  if (!info) return <Loading label="Loading your membership…" />;
   if (!info.launched_at)
     return (
       <article className="dash-tile dash-launch">

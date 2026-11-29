@@ -1,3 +1,4 @@
+import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CarIcon,
@@ -423,7 +424,7 @@ export function DriverMarketplace({ data, user, open, reload }) {
   useEffect(() => {
     load();
   }, [load]);
-  if (!requests) return <p className="dash-help">Loading your requests…</p>;
+  if (!requests) return <Loading label="Loading your requests…" />;
   const groups = {
     open: requests.filter((r) => r.status === 'open' || (r.status === 'closed' && r.quotes.length)),
     booked: requests.filter((r) => r.status === 'booked'),
@@ -656,7 +657,7 @@ export function GarageMarketplace({ open, data }) {
   useEffect(() => {
     load();
   }, [load]);
-  if (!rows) return <p className="dash-help">Loading requests…</p>;
+  if (!rows) return <Loading label="Loading requests…" />;
   const rate = data['garage/profile']?.hourly_rate;
   const quote = (r) => {
     const start = new Date(`${r.preferred_date}T09:00`);
