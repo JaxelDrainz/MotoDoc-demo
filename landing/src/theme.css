@@ -25,6 +25,13 @@ body {
   background: var(--surface);
   color: var(--ink);
 }
+/* App pages: a light, almost white page with white cards, like the original MotoDoc app */
+.dashboard {
+  background: #f6f7f9;
+}
+:root[data-theme='dark'] .dashboard {
+  background: var(--surface);
+}
 
 /* Brand: the landing logo mark and heavy wordmark */
 .brand {
@@ -170,7 +177,7 @@ a:focus-visible {
   font-weight: 500;
 }
 
-/* Page header: a plain Anton title on the page… */
+/* Page header: a plain Anton title on the page */
 .dash-page-header {
   background: transparent;
   border: 0;
@@ -189,37 +196,43 @@ a:focus-visible {
   font-size: 16px;
   margin-top: 8px;
 }
-/* …and on the home screen, a photo hero like the landing slideshow */
+/* Home screen: the title on the left and a photo on the right, so the words stay clear */
 .dash-page-header.is-home {
-  min-height: 300px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 40px 44px;
-  border-radius: 4px;
-  overflow: hidden;
-  color: #fff;
-  background:
-    linear-gradient(90deg, rgb(15 22 16 / 82%) 0%, rgb(15 22 16 / 45%) 55%, rgb(15 22 16 / 5%) 100%),
-    url('/landing/assets/care-reminder.webp') center 35% / cover no-repeat,
-    var(--deep);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-areas: 'text photo' 'status photo';
+  align-items: center;
+  column-gap: 40px;
 }
-.dash-page-header.is-home[data-role='garage'] {
-  background:
-    linear-gradient(90deg, rgb(15 22 16 / 82%) 0%, rgb(15 22 16 / 45%) 55%, rgb(15 22 16 / 5%) 100%),
-    url('/landing/assets/garage-owner.webp') center 30% / cover no-repeat,
-    var(--deep);
+.dash-page-header.is-home > div {
+  grid-area: text;
+  align-self: end;
 }
-.dash-page-header.is-home h1 {
-  color: #fff;
-  font-size: clamp(40px, 5.4vw, 64px);
-}
-.dash-page-header.is-home p,
-.dash-page-header.is-home .eyebrow,
 .dash-page-header.is-home .dash-connected {
-  color: rgb(255 255 255 / 86%);
+  grid-area: status;
+  align-self: start;
+  justify-self: start;
+  margin-top: 14px;
 }
-
+.dash-home-photo {
+  grid-area: photo;
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  object-position: center 35%;
+  border-radius: 4px;
+  display: block;
+}
+@media (max-width: 760px) {
+  .dash-page-header.is-home {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'photo' 'text' 'status';
+    row-gap: 18px;
+  }
+  .dash-home-photo {
+    height: 190px;
+  }
+}
 /* Cards: flat white blocks on the soft surface */
 .dash-stats article,
 .dash-list,
@@ -233,10 +246,6 @@ a:focus-visible {
 
 /* Small screens: keep titles big but on one or two lines */
 @media (max-width: 700px) {
-  .dash-page-header.is-home {
-    min-height: 260px;
-    padding: 28px 22px;
-  }
   .dash-page-header h1 {
     font-size: 34px;
   }
@@ -303,13 +312,23 @@ a:focus-visible {
     padding: 56px 5vw 64px;
     color: #fff;
     background:
-      linear-gradient(0deg, rgb(12 18 13 / 80%) 0%, rgb(12 18 13 / 30%) 55%, rgb(12 18 13 / 0%) 100%),
+      linear-gradient(
+        0deg,
+        rgb(12 18 13 / 80%) 0%,
+        rgb(12 18 13 / 30%) 55%,
+        rgb(12 18 13 / 0%) 100%
+      ),
       url('/landing/assets/care-trusted.webp') center / cover no-repeat,
       var(--deep);
   }
   .auth-page[data-role='garage'] .auth-story {
     background:
-      linear-gradient(0deg, rgb(12 18 13 / 80%) 0%, rgb(12 18 13 / 30%) 55%, rgb(12 18 13 / 0%) 100%),
+      linear-gradient(
+        0deg,
+        rgb(12 18 13 / 80%) 0%,
+        rgb(12 18 13 / 30%) 55%,
+        rgb(12 18 13 / 0%) 100%
+      ),
       url('/landing/assets/garage-owner.webp') center 30% / cover no-repeat,
       var(--deep);
   }
@@ -405,7 +424,248 @@ a:focus-visible {
     margin: 0 auto;
   }
 }
-:root[data-theme='dark'] .dashboard .dash-page-header:not(.is-home) {
+:root[data-theme='dark'] .dashboard .dash-page-header {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Top bar, right side in a clear order: language, icons, then name with avatar, then log out */
+.dash-sidebar .dash-account {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.dash-account > [data-lang-switch] {
+  order: 1;
+  margin-right: 8px;
+}
+.dash-account > .dash-bell {
+  order: 2;
+  flex: none;
+}
+.dash-account > .md-theme-toggle {
+  order: 3;
+}
+.dash-account > .dash-help-button {
+  order: 4;
+}
+.dash-account > .dash-feedback-button {
+  order: 5;
+}
+.dash-account > .dash-user-name {
+  order: 6;
+  margin-left: 10px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+  text-align: right;
+  line-height: 1.25;
+}
+.dash-account > .dash-avatar {
+  order: 7;
+}
+.dash-account > .dash-logout-button {
+  order: 8;
+}
+@media (max-width: 1100px) {
+  .dash-account > .dash-user-name {
+    display: none;
+  }
+}
+.dash-account > .dash-user-name {
+  max-width: 220px;
+}
+.dash-account > .dash-user-name :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Full width, with the same side margins as the landing page (about 50px on a laptop) */
+.dashboard .dash-sidebar {
+  padding-left: max(20px, 3.5vw);
+  padding-right: max(20px, 3.5vw);
+}
+.dashboard .dash-main {
+  max-width: none;
+  padding-left: max(20px, 3.5vw);
+  padding-right: max(20px, 3.5vw);
+}
+
+/* Garage "needs attention" list: the status markers are small dots, not stretched lines */
+.dash-attention a .gx-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Home header: keep the title, line and "Connected" together, centred beside the photo */
+@media (min-width: 761px) {
+  .dash-page-header.is-home {
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: '. photo' 'text photo' 'status photo' '. photo';
+    row-gap: 0;
+  }
+  .dash-page-header.is-home > div {
+    align-self: auto;
+  }
+  .dash-page-header.is-home .dash-connected {
+    margin-top: 12px;
+  }
+}
+
+/* ===== Landing page colours and parts, on the same layout =====
+   White page; white blocks with the landing's soft line (#dfe4dc) and near-square corners;
+   ink-black pills for main actions, white pills for the rest; small plain labels in ink;
+   MotoDoc green only for status. */
+.dashboard {
+  background: #fff;
+}
+.dashboard
+  :is(
+    .dash-list,
+    .dash-tile,
+    .dash-empty,
+    .dash-overview-note,
+    .dash-whats-new,
+    .dx-setup,
+    .fd-promo,
+    .dash-car-hero,
+    .dash-tracker,
+    .dash-winter,
+    .dash-attention,
+    .dash-stats article
+  ) {
+  background: #fff;
+  border: 1px solid #dfe4dc;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.dashboard .dash-whats-new :is(li, article) {
+  border-color: #dfe4dc;
+  border-radius: 4px;
+  background: #f3f5f1;
+}
+/* Demo note: the soft landing panel, no dashed line */
+.demo-bar {
+  border: 0;
+  border-radius: 4px;
+  background: #f3f5f1;
+}
+.demo-bar-badge {
+  background: #171c18;
+  color: #fff;
+}
+/* Labels: small, plain, ink */
+.dashboard .eyebrow,
+.dash-page-header .eyebrow {
+  color: #171c18;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dash-role {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 13px;
+  color: #667160;
+}
+/* Buttons: ink pill for the main action, white pill for the rest */
+.dashboard .dash-main :is(.button, .button-small) {
+  border-radius: 999px;
+  background: #171c18;
+  border: 1px solid #171c18;
+  color: #fff;
+  font-weight: 700;
+}
+.dashboard .dash-main :is(.button, .button-small):hover {
+  background: #2c352d;
+  border-color: #2c352d;
+  color: #fff;
+}
+.dashboard .dash-main :is(.button-outline, .button-white, .dash-secondary) {
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #dfe4dc;
+  color: #171c18;
+  font-weight: 700;
+}
+.dashboard .dash-main :is(.button-outline, .button-white, .dash-secondary):hover {
+  background: #e3e6e0;
+  border-color: #e3e6e0;
+}
+/* Menu: ink underline for the open page */
+.dash-sidebar nav :is(a, .dash-more-button).active {
+  color: #171c18;
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 #171c18;
+}
+.dash-sidebar nav :is(a, .dash-more-button).active::after {
+  background: #171c18;
+}
+/* Avatars in ink, like the landing's black buttons */
+.dashboard .dash-avatar {
+  background: #171c18;
+  color: #fff;
+}
+.dash-plate {
+  border-radius: 4px;
+}
+/* Photo corners like the landing tiles */
+.dash-home-photo,
+.dash-car-frame,
+.dash-car-frame img {
+  border-radius: 4px;
+}
+/* Dark mode keeps the dark palette */
+:root[data-theme='dark'] .dashboard,
+:root[data-theme='dark']
+  .dashboard
+  :is(
+    .dash-list,
+    .dash-tile,
+    .dash-empty,
+    .dash-overview-note,
+    .dash-whats-new,
+    .dx-setup,
+    .fd-promo,
+    .dash-car-hero,
+    .dash-tracker,
+    .dash-winter,
+    .dash-attention,
+    .dash-stats article
+  ) {
+  background: #171d18;
+  border-color: #2a332b;
+}
+:root[data-theme='dark'] .dashboard .dash-main :is(.button, .button-small),
+:root[data-theme='dark'] .dashboard .dash-avatar,
+:root[data-theme='dark'] .demo-bar-badge {
+  background: #e9eee7;
+  border-color: #e9eee7;
+  color: #171c18;
+}
+:root[data-theme='dark'] .demo-bar,
+:root[data-theme='dark'] .dashboard .dash-whats-new :is(li, article) {
+  background: #1b221c;
+}
+:root[data-theme='dark'] :is(.dashboard .eyebrow, .dash-page-header .eyebrow) {
+  color: var(--ink);
+}
+:root[data-theme='dark'] .dash-sidebar nav :is(a, .dash-more-button).active {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+:root[data-theme='dark'] .dashboard {
+  background: #0f1410;
+}
+/* Dark mode: the title area is not a box (beats the runtime theme rule) */
+:root[data-theme='dark'] .dashboard .dash-main .dash-page-header {
   background: transparent;
   border: 0;
   box-shadow: none;

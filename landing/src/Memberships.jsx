@@ -208,7 +208,7 @@ export function DriverMemberships({ data, open, navigate, reload }) {
             <div className="mem-current-head">
               <CrownIcon size={26} />
               <div>
-                <span className="eyebrow">YOUR MEMBERSHIP</span>
+                <span className="eyebrow">Your membership</span>
                 <h2>{current.garage_name}</h2>
                 <p>{current.plan_kind === 'basic' ? 'Basic' : current.plan_name}</p>
               </div>
@@ -253,7 +253,7 @@ export function DriverMemberships({ data, open, navigate, reload }) {
       ) : (
         <article className="dash-tile mem-hero">
           <CrownIcon size={28} />
-          <span className="eyebrow">GARAGE MEMBERSHIP</span>
+          <span className="eyebrow">Garage membership</span>
           <h2>Your own mechanic, one tap away</h2>
           <p>
             Join a garage you trust. Chat with your mechanic directly, pay member prices and get
@@ -309,7 +309,7 @@ export function DriverMemberships({ data, open, navigate, reload }) {
                 return (
                   <article className={`mem-plan${basic ? '' : ' featured'}`} key={p.id}>
                     <span className="eyebrow">
-                      {basic ? 'GARAGE ESSENTIALS' : 'GARAGE MEMBERSHIP'}
+                      {basic ? 'Garage essentials' : 'Garage membership'}
                     </span>
                     {!basic && (
                       <span className="mem-recommended">
@@ -622,7 +622,7 @@ export function GarageMemberships({ data, open, user }) {
         ))}
       </div>
       <article className="dash-tile mem-plan-card">
-        <span className="eyebrow">GARAGE MEMBERSHIP</span>
+        <span className="eyebrow">Garage membership</span>
         <h3>Your plan</h3>
         <strong className="mem-plan-price">{`${euro(plan.price_cents)} / year · auto-renews`}</strong>
         <h4>Always included</h4>

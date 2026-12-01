@@ -49,7 +49,7 @@ export function LandingDemo() {
     <section className="section landing-demo" id="demo" aria-labelledby="demo-heading">
       <div className="container">
         <div className="section-heading steps-heading">
-          <span className="eyebrow">TRY IT NOW</span>
+          <span className="eyebrow">Try it now</span>
           <h2 id="demo-heading">See MotoDoc from every side.</h2>
           <p>
             Open a demo account with one tap. Sample data, nothing to sign up for, and it resets

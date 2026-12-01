@@ -991,6 +991,7 @@ export const fiStrings = {
   'If this account exists, we’ve emailed a reset link. It expires in 30 minutes.': 'Jos tili on olemassa, lähetimme palautuslinkin sähköpostiisi. Se vanhenee 30 minuutissa.',
   ' · Paid online': ' · Maksettu verkossa',
   'NEEDS YOU FIRST': 'TARVITSEE SINUA ENSIN',
+  'Needs you first': 'Tarvitsee sinua ensin',
   'YOUR CAR': 'AUTOSI',
   'No deadlines added': 'Ei lisättyjä määräaikoja',
   'Next: {x}': 'Seuraavaksi: {x}',
@@ -1040,6 +1041,7 @@ export const fiStrings = {
   Work: 'Työt',
   Business: 'Liiketoiminta',
   'WHAT’S NEW': 'UUTTA',
+  'What’s new': 'Uutta',
   'New in MotoDoc': 'Uutta MotoDocissa',
   'Got it': 'Selvä',
   'Book in 6 easy steps': 'Varaa kuudessa helpossa vaiheessa',
@@ -1251,6 +1253,7 @@ export const fiStrings = {
   'Note (optional)': 'Huomautus (valinnainen)',
   'Delete this reminder?': 'Poistetaanko muistutus?',
   'REPAIR IN PROGRESS': 'KORJAUS KÄYNNISSÄ',
+  'Repair in progress': 'Korjaus käynnissä',
   'WORK FINISHED': 'TYÖ VALMIS',
   'READY FOR PICKUP': 'NOUDETTAVISSA',
   'Pick up from {x}': 'Noudettavissa {x} alkaen',
@@ -1459,7 +1462,9 @@ export const fiStrings = {
   'That’s your own email address.': 'Tämä on oma sähköpostiosoitteesi.',
   'Invited {x}': 'Kutsuttu {x}',
   'FUEL DAY': 'POLTTOAINEPÄIVÄ',
+  'Fuel day': 'Polttoainepäivä',
   'YOUR PASS': 'PASSISI',
+  'Your pass': 'Passisi',
   'Free fuel from MotoDoc at a partner station, one day only.':
     'Ilmaista polttoainetta MotoDocilta kumppaniasemalla, vain yhtenä päivänä.',
   '{x} of fuel on us': '{x} polttoainetta meiltä',
@@ -1813,6 +1818,7 @@ export const fiStrings = {
   'YOUR MEMBERSHIP': 'JÄSENYYTESI',
   'GARAGE MEMBERSHIP': 'KORJAAMON JÄSENYYS',
   'GARAGE ESSENTIALS': 'KORJAAMON PERUSTEET',
+  'Garage essentials': 'Korjaamon perusteet',
   'Your own mechanic, one tap away': 'Oma mekaanikko yhden napautuksen päässä',
   'Join a garage you trust. Chat with your mechanic directly, pay member prices and get seen first.':
     'Liity luottokorjaamoosi. Juttele mekaanikon kanssa suoraan, maksa jäsenhintoja ja pääse ensimmäisenä vuoroon.',
@@ -2008,6 +2014,7 @@ export const fiStrings = {
   'The garage owner removed you from the team. Ask them for a new invite if this is a mistake.':
     'Korjaamon omistaja poisti sinut tiimistä. Pyydä uutta kutsua, jos tämä on virhe.',
   'TEAM INVITE': 'TIIMIKUTSU',
+  'Team invite': 'Tiimikutsu',
   'Join {x}': 'Liity: {x}',
   'You’ve been invited as {x}. Set a password to sign in.':
     'Sinut on kutsuttu rooliin {x}. Aseta salasana kirjautuaksesi.',

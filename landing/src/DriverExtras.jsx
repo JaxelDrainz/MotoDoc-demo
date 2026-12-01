@@ -296,7 +296,7 @@ export function MyMechanic({ data, book, chat, navigate, showGarage }) {
   return (
     <>
       <article className="dash-tile dx-mechanic">
-        <span className="eyebrow">{membership ? 'YOUR GARAGE · MEMBER' : 'YOUR GARAGE'}</span>
+        <span className="eyebrow">{membership ? 'YOUR GARAGE · MEMBER' : 'Your garage'}</span>
         <h2>{g.mechanic_name ? `${g.mechanic_name} at ${g.name}` : g.name}</h2>
         <p>
           {cars.length

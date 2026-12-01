@@ -55,7 +55,7 @@ export function InviteCard({ code }) {
           <span className="auth-card-mark">
             <UsersThreeIcon size={19} aria-hidden="true" />
           </span>
-          <span>TEAM INVITE</span>
+          <span>Team invite</span>
         </div>
         <h1 id="auth-title">This invite link doesn’t work any more</h1>
         <p className="auth-description">{gone}</p>
@@ -76,7 +76,7 @@ export function InviteCard({ code }) {
         <span className="auth-card-mark">
           <UsersThreeIcon size={19} aria-hidden="true" />
         </span>
-        <span>TEAM INVITE</span>
+        <span>Team invite</span>
       </div>
       <h1 id="auth-title">{`Join ${invite.garage_name}`}</h1>
       <p className="auth-description">

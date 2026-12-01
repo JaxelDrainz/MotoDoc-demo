@@ -104,7 +104,7 @@ export function DriverFuelDay({ data, open, reload }) {
     <div className="fd-driver">
       <article className="dash-tile fd-offer">
         <GasPumpIcon size={30} />
-        <span className="eyebrow">FUEL DAY</span>
+        <span className="eyebrow">Fuel day</span>
         <h2>{`${euro(day.amount_cents)} of fuel on us`}</h2>
         <p className="fd-station">
           <strong>{day.station_name}</strong>
@@ -126,7 +126,7 @@ export function DriverFuelDay({ data, open, reload }) {
       {pass ? (
         <article className={`dash-tile fd-pass${pass.used_at ? ' used' : ''}`}>
           <div>
-            <span className="eyebrow">YOUR PASS</span>
+            <span className="eyebrow">Your pass</span>
             <h2 className="fd-code">{pass.code}</h2>
             <p>{`${pass.car_label} · ${pass.plate}`}</p>
             <p className={pass.used_at ? 'fd-status used' : 'fd-status'}>

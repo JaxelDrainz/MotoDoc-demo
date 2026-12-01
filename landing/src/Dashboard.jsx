@@ -1410,7 +1410,7 @@ export function Dashboard() {
       <aside className="dash-sidebar" data-fit>
         <Brand />
         <span className="dash-role">
-          {isStaff ? 'GARAGE TEAM' : isGarage ? 'FOR GARAGES' : 'FOR DRIVERS'}
+          {isStaff ? 'Garage team' : isGarage ? 'For garages' : 'For drivers'}
         </span>
         <nav aria-label="Account navigation">
           {nav.filter(([key]) => primary.includes(key)).map((item) => navItem(item))}
@@ -1452,7 +1452,7 @@ export function Dashboard() {
           {!isStaff && (
             <button
               type="button"
-              className="icon-button"
+              className="icon-button dash-help-button"
               aria-label="Start guided tour"
               onClick={() => setTourOpen(true)}
             >
@@ -1461,7 +1461,7 @@ export function Dashboard() {
           )}
           <button
             type="button"
-            className="icon-button"
+            className="icon-button dash-feedback-button"
             aria-label="Leave feedback"
             title="Leave feedback"
             onClick={() =>
@@ -1501,7 +1501,7 @@ export function Dashboard() {
           </div>
           <button
             aria-label="Log out"
-            className="icon-button"
+            className="icon-button dash-logout-button"
             onClick={async () => {
               try {
                 await act('/auth/logout', {});
@@ -1568,6 +1568,17 @@ export function Dashboard() {
           <span className="dash-connected">
             <span /> Connected
           </span>
+          {selected === 'overview' && (
+            <img
+              className="dash-home-photo"
+              src={
+                isGarage
+                  ? '/landing/assets/garage-owner.webp'
+                  : '/landing/assets/care-reminder.webp'
+              }
+              alt=""
+            />
+          )}
         </header>
         {error && (
           <div role="alert" className="dash-error">
@@ -1587,7 +1598,7 @@ export function Dashboard() {
               <article className="dash-tile dash-whats-new">
                 <div className="dash-whats-new-head">
                   <div>
-                    <span className="eyebrow">WHAT’S NEW</span>
+                    <span className="eyebrow">What’s new</span>
                     <h2>New in MotoDoc</h2>
                   </div>
                   <button
@@ -1670,7 +1681,7 @@ export function Dashboard() {
                     <CarPicture vehicle={car} />
                     <div>
                       <span className="eyebrow">
-                        {data.vehicles.length > 1 ? 'NEEDS YOU FIRST' : 'YOUR CAR'}
+                        {data.vehicles.length > 1 ? 'Needs you first' : 'Your car'}
                       </span>
                       <h2>{`${car.make} ${car.model}`}</h2>
                       <p>
@@ -1724,10 +1735,10 @@ export function Dashboard() {
                     <a className="dash-tile dash-tracker" href="#bookings" key={b.id}>
                       <span className="eyebrow">
                         {b.stage === 'ready_for_pickup'
-                          ? 'READY FOR PICKUP'
+                          ? 'Ready for pickup'
                           : b.stage === 'finished'
-                            ? 'WORK FINISHED'
-                            : 'REPAIR IN PROGRESS'}
+                            ? 'Work finished'
+                            : 'Repair in progress'}
                       </span>
                       <strong>{`${b.service} · ${b.garage_name}`}</strong>
                       <div className="dash-tracker-bar" aria-hidden="true">
