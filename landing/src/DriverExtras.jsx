@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftIcon,
   CalendarBlankIcon,
@@ -7,6 +7,7 @@ import {
   GiftIcon,
   EnvelopeSimpleIcon,
   MapPinIcon,
+  PaperPlaneRightIcon,
   PhoneIcon,
   StarIcon,
   WrenchIcon,
@@ -355,11 +356,18 @@ export function MyMechanic({ data, book, chat, navigate, showGarage }) {
   );
 }
 
-export function MessagesPanel({ bookings, messages, user, isGarage, open }) {
+// Messages, laid out like the reference app: conversations on the left, the chosen chat on
+// the right with bubbles and a send box. On a phone the list and the chat take turns.
+export function MessagesPanel({ bookings, messages, user, isGarage, send }) {
+  const [chosen, setChosen] = useState('');
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState('');
+  const end = useRef(null);
   const threads = bookings
     .map((b) => {
       const list = messages.filter((m) => m.booking_id === b.id);
-      return { b, last: list[list.length - 1], count: list.length };
+      return { b, list, last: list[list.length - 1], count: list.length };
     })
     .filter((t) => t.count || t.b.chat_open)
     .sort((a, z) => {
@@ -368,6 +376,10 @@ export function MessagesPanel({ bookings, messages, user, isGarage, open }) {
       const kz = z.last?.created_at || z.b.starts_at;
       return ka < kz ? 1 : -1;
     });
+  const current = threads.find((t) => t.b.id === chosen);
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' });
+  }, [chosen, current?.count]);
   if (!threads.length)
     return (
       <div className="dash-empty">
@@ -376,40 +388,134 @@ export function MessagesPanel({ bookings, messages, user, isGarage, open }) {
         <p>When you book a service you can chat with the garage here.</p>
       </div>
     );
+  const when = (value) =>
+    new Date(iso(value)).toDateString() === new Date().toDateString() ? clock(value) : day(value);
+  const submit = async (e) => {
+    e.preventDefault();
+    const body = draft.trim();
+    if (!body || busy || !current) return;
+    setBusy(true);
+    setFailed('');
+    try {
+      await send(current.b, body);
+      setDraft('');
+    } catch (err) {
+      setFailed(err.message || 'Your message could not be sent. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const replies = isGarage
+    ? [
+        'Your car is ready for pickup!',
+        'We need an extra hour, sorry for the delay.',
+        'Found an extra issue — may I proceed?',
+      ]
+    : ['What’s the status?', 'Can I pick it up later today?', 'Please call me before extra work.'];
   return (
-    <>
-      <p className="dash-help">
-        {isGarage
-          ? 'Chats with your customers, one per booking.'
-          : 'Chat with your garages, one per booking.'}
-      </p>
-      <div className="dash-list">
-        {threads.map(({ b, last, count }) => (
-          <button className="dash-row dx-thread" key={b.id} onClick={() => open(b)}>
-            <div className="dash-row-body">
-              <div className="dash-row-title">
-                <h3>{isGarage ? b.driver_name : b.garage_name}</h3>
-                {!b.chat_open && <span className="mem-pill">Chat closed</span>}
-                {count > 0 && <span className="mk-count">{count}</span>}
+    <div className={`md-inbox${current ? ' has-chat' : ''}`}>
+      <aside className="md-inbox-list" aria-label="Conversations">
+        <p className="md-inbox-title">Conversations</p>
+        <ul>
+          {threads.map(({ b, last, count }) => (
+            <li key={b.id}>
+              <button
+                type="button"
+                className={chosen === b.id ? 'active' : ''}
+                aria-current={chosen === b.id ? 'true' : undefined}
+                onClick={() => {
+                  setChosen(b.id);
+                  setFailed('');
+                }}
+              >
+                <span className="md-inbox-top">
+                  <strong>{isGarage ? b.driver_name : b.garage_name}</strong>
+                  {count > 0 && <span className="md-inbox-count">{count}</span>}
+                </span>
+                <span className="md-inbox-sub">{`${b.service} · ${b.registration}`}</span>
+                <span className="md-inbox-preview">
+                  {last
+                    ? `${last.sender_id === user.id ? 'You: ' : ''}${last.body.slice(0, 90)}`
+                    : 'Ask the garage about this booking'}
+                </span>
+                <small>{last ? when(last.created_at) : !b.chat_open ? 'Chat closed' : ''}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+      <section className="md-inbox-chat" aria-label="Chat">
+        {current ? (
+          <>
+            <header>
+              <button
+                type="button"
+                className="md-inbox-back"
+                aria-label="Back to conversations"
+                onClick={() => setChosen('')}
+              >
+                <ArrowLeftIcon size={18} />
+              </button>
+              <div>
+                <h2>{isGarage ? current.b.driver_name : current.b.garage_name}</h2>
+                <p>{`${current.b.service} · ${current.b.registration}`}</p>
               </div>
-              <p>{`${b.service} · ${b.registration}`}</p>
-              <p className="dx-preview">
-                {last
-                  ? `${last.sender_id === user.id ? 'You: ' : ''}${last.body.slice(0, 90)}`
-                  : 'Ask the garage about this booking'}
-              </p>
-            </div>
-            <small>
-              {last
-                ? new Date(iso(last.created_at)).toDateString() === new Date().toDateString()
-                  ? clock(last.created_at)
-                  : day(last.created_at)
-                : ''}
-            </small>
-          </button>
-        ))}
-      </div>
-    </>
+            </header>
+            <ol className="md-bubbles">
+              {current.list.length ? (
+                current.list.map((m) => (
+                  <li key={m.id} className={m.sender_id === user.id ? 'mine' : ''}>
+                    <p>{m.body}</p>
+                    <small>
+                      {m.sender_id === user.id ? '' : `${m.sender_name} · `}
+                      {when(m.created_at)}
+                    </small>
+                  </li>
+                ))
+              ) : (
+                <li className="md-bubbles-empty">No messages about this booking yet.</li>
+              )}
+              <li ref={end} aria-hidden="true" className="md-bubbles-end" />
+            </ol>
+            {current.b.chat_open ? (
+              <form className="md-compose" onSubmit={submit}>
+                <div className="md-quick" aria-label="Quick replies">
+                  {replies.map((r) => (
+                    <button type="button" key={r} onClick={(e) => setDraft(e.currentTarget.textContent)}>
+                      {r}
+                    </button>
+                  ))}
+                </div>
+                {failed && (
+                  <p role="alert" className="md-compose-error">
+                    {failed}
+                  </p>
+                )}
+                <div className="md-compose-row">
+                  <input
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder="Type a message…"
+                    aria-label="Your message"
+                    maxLength={2000}
+                  />
+                  <button type="submit" disabled={busy || !draft.trim()} aria-label="Send message">
+                    <PaperPlaneRightIcon size={18} weight="fill" />
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <p className="md-compose-closed">Chat closed 24 hours after the repair</p>
+            )}
+          </>
+        ) : (
+          <div className="md-inbox-none">
+            <ChatCircleIcon size={36} />
+            <p>Select a conversation</p>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
 

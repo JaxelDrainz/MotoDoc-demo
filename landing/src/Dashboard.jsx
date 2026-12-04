@@ -1647,7 +1647,7 @@ export function Dashboard() {
             <h1>Today</h1>
           </header>
         )}
-        {!['overview', 'bookings'].includes(selected) && (
+        {!['overview', 'bookings', 'messages'].includes(selected) && (
           <header
             className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
             data-role={isGarage ? 'garage' : 'driver'}
@@ -2663,12 +2663,22 @@ export function Dashboard() {
           <AssistantPanel role={user.role} navigate={navigate} book={() => book()} />
         )}
         {selected === 'messages' && (
+          <div className="md-page-head">
+            <div>
+              <h1>Messages</h1>
+            </div>
+          </div>
+        )}
+        {selected === 'messages' && (
           <MessagesPanel
             bookings={data.bookings}
             messages={data.messages}
             user={user}
             isGarage={isGarage}
-            open={messageBooking}
+            send={async (b, body) => {
+              await act(`/bookings/${b.id}/messages`, { body });
+              await reload();
+            }}
           />
         )}
         {selected === 'mechanic' && (

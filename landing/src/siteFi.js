@@ -3429,6 +3429,11 @@ export const fiStrings = {
   'Confirmed ({x})': 'Hyväksytty ({x})',
   'Completed ({x})': 'Valmis ({x})',
   'Cancelled ({x})': 'Peruttu ({x})',
+  Conversations: 'Keskustelut',
+  'Select a conversation': 'Valitse keskustelu',
+  'Back to conversations': 'Takaisin keskusteluihin',
+  'Your message could not be sent. Try again.': 'Viestiä ei voitu lähettää. Yritä uudelleen.',
+  'You: {x}': 'Sinä: {x}',
 };
 
 export const fiGlossary = [

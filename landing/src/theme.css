@@ -1435,3 +1435,327 @@ a:focus-visible {
 :root[data-theme='dark'] .md-bookings .dash-row-actions .dash-text-button:hover:not(:disabled) {
   background: #1f2620;
 }
+
+/* ===== Messages page, like the reference app =====
+   One white box: conversations on the left, the open chat on the right with green bubbles for
+   your messages and grey for theirs. On a phone the list and the chat take turns. */
+.md-inbox {
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+  height: max(480px, calc(100dvh - 260px));
+  overflow: hidden;
+  border: 1px solid #e7ebee;
+  border-radius: 20px;
+  background: #fff;
+}
+.md-inbox-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid #e7ebee;
+}
+.md-inbox-title {
+  margin: 0;
+  padding: 12px;
+  border-bottom: 1px solid #e7ebee;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.md-inbox-list ul {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.md-inbox-list li button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid #e7ebee;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.md-inbox-list li button:hover {
+  background: #f9fafb;
+}
+.md-inbox-list li button.active {
+  background: #ebf9f1;
+}
+.md-inbox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.md-inbox-top strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.md-inbox-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #1a9e51;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.md-inbox-sub,
+.md-inbox-preview {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.md-inbox-sub {
+  font-weight: 500;
+}
+.md-inbox-list li button small {
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.8;
+}
+.md-inbox-chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.md-inbox-chat > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e7ebee;
+}
+.md-inbox-chat > header h2 {
+  margin: 0;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.md-inbox-chat > header p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.md-inbox-back {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.md-bubbles {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  margin: 0;
+  padding: 16px;
+  overflow-y: auto;
+  list-style: none;
+}
+.md-bubbles li {
+  align-self: flex-start;
+  max-width: 70%;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: #f3f5f7;
+  color: var(--ink);
+}
+.md-bubbles li.mine {
+  align-self: flex-end;
+  background: #1a9e51;
+  color: #fff;
+}
+.md-bubbles li p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.md-bubbles li small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.md-bubbles li.md-bubbles-empty {
+  align-self: center;
+  background: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+.md-bubbles li.md-bubbles-end {
+  padding: 0;
+  background: none;
+}
+.md-compose {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #e7ebee;
+}
+.md-quick {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.md-quick button {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid #e7ebee;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.md-quick button:hover {
+  border-color: #1a9e51;
+  color: #1a9e51;
+}
+.md-compose-row {
+  display: flex;
+  gap: 8px;
+}
+.md-compose-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #e7ebee;
+  border-radius: 16px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+.md-compose-row input:focus {
+  outline: 2px solid #1a9e51;
+  outline-offset: -1px;
+}
+.md-compose-row button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 42px;
+  border: 0;
+  border-radius: 999px;
+  background: #1a9e51;
+  color: #fff;
+  cursor: pointer;
+}
+.md-compose-row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.md-compose-error {
+  margin: 0;
+  font-size: 13px;
+  color: #b91c1c;
+}
+.md-compose-closed {
+  margin: 0;
+  padding: 16px;
+  border-top: 1px solid #e7ebee;
+  font-size: 14px;
+  text-align: center;
+  color: var(--muted);
+}
+.md-inbox-none {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.md-inbox-none p {
+  margin: 0;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .md-inbox {
+    grid-template-columns: minmax(0, 1fr);
+    height: max(440px, calc(100dvh - 230px));
+  }
+  .md-inbox-list {
+    border-right: 0;
+  }
+  .md-inbox.has-chat .md-inbox-list,
+  .md-inbox:not(.has-chat) .md-inbox-chat {
+    display: none;
+  }
+  .md-inbox-back {
+    display: inline-flex;
+  }
+  .md-bubbles li {
+    max-width: 85%;
+  }
+}
+:root[data-theme='dark'] .md-inbox {
+  border-color: #2a332b;
+  background: #171d18;
+}
+:root[data-theme='dark']
+  :is(
+    .md-inbox-list,
+    .md-inbox-title,
+    .md-inbox-list li button,
+    .md-inbox-chat > header,
+    .md-compose,
+    .md-compose-closed
+  ) {
+  border-color: #2a332b;
+}
+:root[data-theme='dark'] .md-inbox-list li button:hover {
+  background: #1f2620;
+}
+:root[data-theme='dark'] .md-inbox-list li button.active {
+  background: #132f1d;
+}
+:root[data-theme='dark'] .md-bubbles li:not(.mine, .md-bubbles-empty, .md-bubbles-end) {
+  background: #1f2620;
+}
+:root[data-theme='dark'] :is(.md-quick button, .md-compose-row input) {
+  border-color: #2a332b;
+  background: #0f1410;
+}
