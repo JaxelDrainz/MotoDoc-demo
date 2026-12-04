@@ -79,6 +79,9 @@ const detailText = (detail) =>
     .map((part) => (/^\d{4}-\d{2}-\d{2}T/.test(part) ? when(part) : part))
     .join(' · ');
 
+// pending, confirmed, completed or cancelled: the group a booking's state belongs to
+export const stateKind = (booking) => STATE[booking.state]?.[2] || 'pending';
+
 export function JobStatus({ booking, isGarage }) {
   const [driverLabel, garageLabel, kind] = STATE[booking.state] || [
     booking.status,

@@ -38,6 +38,8 @@ import {
   CrownIcon,
   SidebarSimpleIcon,
   CaretRightIcon,
+  ListBulletsIcon,
+  CalendarDotsIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
 import { Brand } from './Brand.jsx';
@@ -45,7 +47,7 @@ import { Bell, SlotPicker, Status, ThemeToggle } from './DashParts.jsx';
 import { flash, toast } from './Toasts.jsx';
 import { DemoBar } from './Demo.jsx';
 import { AccountSettings } from './Settings.jsx';
-import { JobDetails, JobStatus, STAGES, jobActions, toLocalInput } from './Jobs.jsx';
+import { JobDetails, JobStatus, STAGES, jobActions, stateKind, toLocalInput } from './Jobs.jsx';
 import { InvoicesPanel } from './Invoices.jsx';
 import { AnalyticsPanel } from './GarageTools.jsx';
 import { SPECIALIZATIONS } from './finland.js';
@@ -801,6 +803,7 @@ export function Dashboard() {
     [carDetail, setCarDetail] = useState(''),
     [garageFilter, setGarageFilter] = useState({ spec: '', open: false }),
     [bookingView, setBookingView] = useState('list'),
+    [bookingFilter, setBookingFilter] = useState('all'),
     [wizard, setWizard] = useState(null),
     [here, setHere] = useState(null);
   const nearMe = () => {
@@ -1644,7 +1647,7 @@ export function Dashboard() {
             <h1>Today</h1>
           </header>
         )}
-        {selected !== 'overview' && (
+        {!['overview', 'bookings'].includes(selected) && (
           <header
             className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
             data-role={isGarage ? 'garage' : 'driver'}
@@ -2483,111 +2486,132 @@ export function Dashboard() {
           </>
         )}
 
-        {selected === 'bookings' && (
-          <>
-            <div className="dash-section-heading">
-              <h2>{isGarage ? 'Bookings & appointments' : 'All appointments'}</h2>
-              {isGarage ? (
-                <button className="button button-small" onClick={scheduleForCustomer}>
-                  Schedule appointment <PlusIcon size={16} />
-                </button>
-              ) : (
-                <button className="button button-small" onClick={() => book()}>
-                  Book a service <PlusIcon size={16} />
-                </button>
-              )}
-            </div>
-            {isGarage && (
-              <div className="mk-tabs" role="tablist" aria-label="Bookings view">
-                {[
-                  ['list', 'List'],
-                  ['week', 'Week'],
-                  ['month', 'Month'],
-                ].map(([key, label]) => (
+        {selected === 'bookings' &&
+          (() => {
+            // Bookings, laid out like the reference app: a page title with the main action,
+            // what needs you first, then every appointment with status filters and calendar views.
+            const action = data.bookings.filter((b) =>
+              isGarage ? b.state === 'waiting' : b.state === 'needs_approval' || b.review_due,
+            );
+            const rest = data.bookings
+              .filter((b) => !action.includes(b))
+              .sort((a, b) => {
+                const open = (x) => ['pending', 'confirmed'].includes(x.status);
+                if (open(a) !== open(b)) return open(a) ? -1 : 1;
+                return open(a)
+                  ? Date.parse(a.starts_at) - Date.parse(b.starts_at)
+                  : Date.parse(b.starts_at) - Date.parse(a.starts_at);
+              });
+            const filters = [
+              ['all', 'All'],
+              ['pending', 'Pending'],
+              ['confirmed', 'Confirmed'],
+              ['completed', 'Completed'],
+              ['cancelled', 'Cancelled'],
+            ]
+              .map(([key, label]) => [
+                key,
+                label,
+                key === 'all' ? rest.length : rest.filter((b) => stateKind(b) === key).length,
+              ])
+              .filter(([key, , n]) => key !== 'pending' || n > 0);
+            const shown =
+              bookingFilter === 'all' ? rest : rest.filter((b) => stateKind(b) === bookingFilter);
+            return (
+              <div className="md-bookings">
+                <div className="md-page-head">
+                  <div>
+                    <h1>{isGarage ? 'Bookings' : 'My bookings'}</h1>
+                    <p>
+                      {isGarage
+                        ? 'Requests, appointments and your calendar in one place.'
+                        : 'Track your requests, confirmed times and repair progress.'}
+                    </p>
+                  </div>
                   <button
-                    key={key}
-                    role="tab"
-                    aria-selected={bookingView === key}
-                    className={bookingView === key ? 'active' : ''}
-                    onClick={() => setBookingView(key)}
+                    type="button"
+                    className="md-primary"
+                    onClick={() => (isGarage ? scheduleForCustomer() : book())}
                   >
-                    {label}
+                    <PlusIcon size={16} weight="bold" />
+                    {isGarage ? 'Schedule appointment' : 'Book a service'}
                   </button>
-                ))}
-              </div>
-            )}
-            {isGarage && bookingView === 'week' && (
-              <WeekView bookings={data.bookings} details={openDetails} />
-            )}
-            {isGarage && bookingView === 'month' && (
-              <MonthView bookings={data.bookings} details={openDetails} />
-            )}
-            {isGarage &&
-              bookingView === 'list' &&
-              data.bookings.some((b) => b.state === 'waiting') && (
-                <>
-                  <h3 className="dash-subheading">
-                    {`Incoming requests (${data.bookings.filter((b) => b.state === 'waiting').length})`}
-                  </h3>
-                  {rows(data.bookings.filter((b) => b.state === 'waiting'))}
-                  <h3 className="dash-subheading">Appointments</h3>
-                </>
-              )}
-            {!isGarage &&
-              data.bookings.some((b) => b.state === 'needs_approval' || b.review_due) && (
-                <>
-                  <h3 className="dash-subheading">Needs your action</h3>
-                  {rows(data.bookings.filter((b) => b.state === 'needs_approval' || b.review_due))}
-                  <h3 className="dash-subheading">All appointments</h3>
-                </>
-              )}
-            {isGarage && bookingView !== 'list' ? null : data.bookings.length ? (
-              isGarage ? (
-                rows(data.bookings.filter((b) => b.state !== 'waiting'))
-              ) : (
-                (() => {
-                  const rest = data.bookings.filter(
-                    (b) => b.state !== 'needs_approval' && !b.review_due,
-                  );
-                  const upcoming = rest
-                    .filter((b) => ['pending', 'confirmed'].includes(b.status))
-                    .sort((a, b) => (a.starts_at < b.starts_at ? -1 : 1));
-                  const past = rest.filter((b) => !['pending', 'confirmed'].includes(b.status));
-                  return (
+                </div>
+                {action.length > 0 && (
+                  <section className="md-bk-section">
+                    <h2>
+                      {isGarage
+                        ? `Incoming requests (${action.length})`
+                        : `Needs your action (${action.length})`}
+                    </h2>
+                    {rows(action)}
+                  </section>
+                )}
+                <section className="md-bk-section">
+                  <div className="md-bk-head">
+                    <h2>Appointments</h2>
+                    <div className="md-seg" role="tablist" aria-label="Bookings view">
+                      {[
+                        ['list', 'List', ListBulletsIcon],
+                        ['week', 'Week', CalendarBlankIcon],
+                        ['month', 'Month', CalendarDotsIcon],
+                      ].map(([key, label, Icon]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          role="tab"
+                          aria-selected={bookingView === key}
+                          className={bookingView === key ? 'active' : ''}
+                          onClick={() => setBookingView(key)}
+                        >
+                          <Icon size={14} />
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {bookingView === 'week' ? (
+                    <WeekView bookings={data.bookings} details={openDetails} />
+                  ) : bookingView === 'month' ? (
+                    <MonthView bookings={data.bookings} details={openDetails} />
+                  ) : data.bookings.length ? (
                     <>
-                      <h3 className="dash-subheading">{`Upcoming (${upcoming.length})`}</h3>
-                      {upcoming.length ? (
-                        rows(upcoming)
+                      <div className="md-chips" role="group" aria-label="Filter appointments">
+                        {filters.map(([key, label, n]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            aria-pressed={bookingFilter === key}
+                            className={bookingFilter === key ? 'active' : ''}
+                            onClick={() => setBookingFilter(key)}
+                          >
+                            {key === 'all' ? label : `${label} (${n})`}
+                          </button>
+                        ))}
+                      </div>
+                      {shown.length ? (
+                        rows(shown)
                       ) : (
-                        <p className="dash-help">
-                          Nothing booked. Book when your car needs a service.
-                        </p>
-                      )}
-                      {past.length > 0 && (
-                        <>
-                          <h3 className="dash-subheading">{`Past (${past.length})`}</h3>
-                          {rows(past)}
-                        </>
+                        <p className="md-bk-none">No appointments here.</p>
                       )}
                     </>
-                  );
-                })()
-              )
-            ) : (
-              <Empty
-                icon={CalendarBlankIcon}
-                title="No bookings yet"
-                action={
-                  isGarage
-                    ? go('profile', 'Check your public profile')
-                    : go('garages', 'Find a garage')
-                }
-              >
-                Your service requests and confirmations will appear here.
-              </Empty>
-            )}
-          </>
-        )}
+                  ) : (
+                    <Empty
+                      icon={CalendarBlankIcon}
+                      title="No bookings yet"
+                      action={
+                        isGarage
+                          ? go('profile', 'Check your public profile')
+                          : go('garages', 'Find a garage')
+                      }
+                    >
+                      Your service requests and confirmations will appear here.
+                    </Empty>
+                  )}
+                </section>
+              </div>
+            );
+          })()}
 
         {selected === 'history' && isGarage && allowed('records') && data.customers?.length > 0 && (
           <div className="dash-section-heading">
