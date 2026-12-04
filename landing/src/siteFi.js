@@ -3246,6 +3246,12 @@ export const fiStrings = {
   'You’re all caught up': 'Kaikki on ajan tasalla',
   'Booking updates, messages, reminders and garage news will appear here.':
     'Varauspäivitykset, viestit, muistutukset ja korjaamon uutiset näkyvät täällä.',
+  'Get it fixed': 'Korjauta',
+  'My car': 'Autoni',
+  'Take the tour': 'Katso esittely',
+  'Side menu': 'Sivupalkki',
+  'Hide menu': 'Sulje sivupalkki',
+  'Show menu': 'Avaa sivupalkki',
 };
 
 export const fiGlossary = [

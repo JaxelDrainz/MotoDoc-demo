@@ -36,6 +36,7 @@ import {
   CalendarCheckIcon,
   ShareNetworkIcon,
   CrownIcon,
+  SidebarSimpleIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
 import { Brand } from './Brand.jsx';
@@ -771,6 +772,13 @@ export function Dashboard() {
     () => new URLSearchParams(location.search).get('from') === 'onboarding',
   );
   const [tourTarget, setTourTarget] = useState('');
+  const [sideHidden, setSideHidden] = useState(() => {
+    try {
+      return localStorage.getItem('motodoc-side') === 'hidden';
+    } catch {
+      return false;
+    }
+  });
   const [, setLangTick] = useState(0);
   useEffect(() => {
     const rerender = () => setLangTick((n) => n + 1);
@@ -1028,6 +1036,35 @@ export function Dashboard() {
       )}
     </a>
   );
+  // Desktop side menu, laid out like the reference app: home first, then labelled groups,
+  // with plan and account pinned at the bottom.
+  const sideFoot = ['plan', 'account'];
+  const sideGroups = isGarage
+    ? [
+        ['', ['overview']],
+        ['Work', ['bookings', 'jobs', 'messages', 'marketplace', 'history', 'reminders']],
+        ['Customers', ['customers', 'reviews', 'memberships', 'refer']],
+        ['Business', ['profile', 'services', 'invoices', 'analytics', 'team']],
+      ]
+    : [
+        ['', ['overview', 'fuel-day']],
+        ['Get it fixed', ['garages', 'marketplace', 'bookings', 'messages', 'invoices']],
+        ['My car', ['vehicles', 'mechanic', 'history', 'recommendations', 'inspections', 'reminders']],
+      ];
+  const sidePlaced = [...sideGroups.flatMap(([, keys]) => keys), ...sideFoot];
+  const sideSections = [
+    ...sideGroups,
+    ['More', nav.map(([k]) => k).filter((k) => !sidePlaced.includes(k))],
+  ]
+    .map(([title, keys]) => [title, keys.map((k) => nav.find(([n]) => n === k)).filter(Boolean)])
+    .filter(([, items]) => items.length);
+  const toggleSide = () => {
+    const next = !sideHidden;
+    setSideHidden(next);
+    try {
+      localStorage.setItem('motodoc-side', next ? 'hidden' : 'shown');
+    } catch {}
+  };
   const go = (target, label) => (
     <button className="button button-small" onClick={() => navigate(target)}>
       {label} <ArrowRightIcon size={16} />
@@ -1406,8 +1443,40 @@ export function Dashboard() {
       </main>
     );
   return (
-    <div className="dashboard">
+    <div className={`dashboard md-has-side${sideHidden ? ' md-side-hidden' : ''}`}>
+      <aside className="md-side" aria-label="Side menu">
+        <Brand />
+        <span className="md-side-role">
+          {isStaff ? 'Garage team' : isGarage ? 'Garage account' : 'Driver account'}
+        </span>
+        <nav aria-label="Account navigation">
+          {sideSections.map(([title, items]) => (
+            <div className="md-side-group" key={title || 'home'}>
+              {title && <span className="md-side-title">{title}</span>}
+              {items.map((item) => navItem(item, 16))}
+            </div>
+          ))}
+        </nav>
+        <div className="md-side-foot">
+          {nav.filter(([k]) => sideFoot.includes(k)).map((item) => navItem(item, 16))}
+          {!isStaff && (
+            <button type="button" className="md-side-tour" onClick={() => setTourOpen(true)}>
+              <QuestionIcon size={16} />
+              <span>Take the tour</span>
+            </button>
+          )}
+        </div>
+      </aside>
       <aside className="dash-sidebar" data-fit>
+        <button
+          type="button"
+          className="icon-button md-side-toggle"
+          aria-label={sideHidden ? 'Show menu' : 'Hide menu'}
+          aria-expanded={!sideHidden}
+          onClick={toggleSide}
+        >
+          <SidebarSimpleIcon size={20} />
+        </button>
         <Brand />
         <span className="dash-role">
           {isStaff ? 'Garage team' : isGarage ? 'For garages' : 'For drivers'}

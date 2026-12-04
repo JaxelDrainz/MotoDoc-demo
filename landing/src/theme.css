@@ -707,3 +707,187 @@ a:focus-visible {
     box-sizing: border-box;
   }
 }
+
+/* ===== Side menu on desktop, like the reference app =====
+   A dark menu down the left with grouped links; the white bar above the page keeps only
+   the menu toggle and the account buttons. Below 1001px the old top bar and bottom bar stay. */
+.md-side,
+.md-side-toggle {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .dashboard.md-has-side {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .dashboard.md-has-side > * {
+    grid-column: 2;
+  }
+  .dashboard.md-has-side > .md-side {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: #101114;
+    color: #9ca1ab;
+    border-right: 1px solid #242424;
+  }
+  .dashboard.md-has-side > .dash-main {
+    grid-row: 2;
+    min-width: 0;
+  }
+  .md-side > .brand {
+    margin: 24px 24px 0;
+    color: #fff;
+  }
+  .md-side > .brand :is(span, strong) {
+    color: #fff;
+  }
+  .md-side-role {
+    margin: 10px 24px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgb(156 161 171 / 0.7);
+  }
+  .md-side nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 12px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #2a2c31 transparent;
+  }
+  .md-side-group + .md-side-group {
+    margin-top: 16px;
+  }
+  .md-side-title {
+    display: block;
+    padding: 0 12px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgb(156 161 171 / 0.5);
+  }
+  .md-side :is(nav a, .md-side-foot a, .md-side-tour) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 2px 0 0;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: #9ca1ab;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+  .md-side :is(nav a, .md-side-foot a, .md-side-tour) svg {
+    flex: none;
+  }
+  .md-side :is(nav a, .md-side-foot a, .md-side-tour) > span:not(.dash-nav-badge, .dash-new-dot) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .md-side :is(nav a, .md-side-foot a, .md-side-tour):hover {
+    background: #1a1c20;
+    color: #fff;
+  }
+  .md-side :is(nav a, .md-side-foot a).active {
+    background: #132f1d;
+    color: #3bde77;
+  }
+  .md-side :is(nav a, .md-side-foot a):focus-visible,
+  .md-side-tour:focus-visible {
+    outline: 2px solid #3bde77;
+    outline-offset: -2px;
+  }
+  .md-side .dash-nav-badge {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+  .md-side .dash-new-dot {
+    position: static;
+    flex: none;
+    margin: 0;
+  }
+  .md-side-foot {
+    padding: 12px;
+    border-top: 1px solid #242424;
+  }
+  .md-side-foot a:first-child {
+    margin-top: 0;
+  }
+
+  /* The white bar over the page: toggle on the left, account buttons on the right */
+  .dashboard.md-has-side > .dash-sidebar {
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    min-height: 68px;
+    padding: 0 32px;
+    background: #fff;
+    border: 0;
+    border-bottom: 1px solid #e7ebee;
+  }
+  .dashboard.md-has-side > .dash-sidebar > :is(.brand, .dash-role, nav) {
+    display: none;
+  }
+  .dashboard.md-has-side > .dash-sidebar .md-side-toggle {
+    display: inline-flex;
+  }
+  .dashboard.md-has-side > .dash-sidebar .dash-account {
+    margin-left: auto;
+  }
+  :root[data-theme='dark'] .dashboard.md-has-side > .dash-sidebar {
+    background: #171d18;
+    border-color: #2a332b;
+  }
+
+  /* Menu hidden: the page takes the full width */
+  .dashboard.md-has-side.md-side-hidden {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+  .dashboard.md-has-side.md-side-hidden > .md-side {
+    visibility: hidden;
+    border: 0;
+  }
+}
