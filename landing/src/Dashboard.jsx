@@ -37,6 +37,7 @@ import {
   ShareNetworkIcon,
   CrownIcon,
   SidebarSimpleIcon,
+  CaretRightIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
 import { Brand } from './Brand.jsx';
@@ -1049,7 +1050,10 @@ export function Dashboard() {
     : [
         ['', ['overview', 'fuel-day']],
         ['Get it fixed', ['garages', 'marketplace', 'bookings', 'messages', 'invoices']],
-        ['My car', ['vehicles', 'mechanic', 'history', 'recommendations', 'inspections', 'reminders']],
+        [
+          'My car',
+          ['vehicles', 'mechanic', 'history', 'recommendations', 'inspections', 'reminders'],
+        ],
       ];
   const sidePlaced = [...sideGroups.flatMap(([, keys]) => keys), ...sideFoot];
   const sideSections = [
@@ -1442,6 +1446,47 @@ export function Dashboard() {
         </p>
       </main>
     );
+  const whatsNew = !isStaff && !hiddenNews.includes(user.role) && (
+    <article className="dash-tile dash-whats-new">
+      <div className="dash-whats-new-head">
+        <div>
+          <span className="eyebrow">What’s new</span>
+          <h2>New in MotoDoc</h2>
+        </div>
+        <button
+          type="button"
+          className="dash-text-button"
+          onClick={() => {
+            const next = [...hiddenNews, user.role];
+            setHiddenNews(next);
+            try {
+              localStorage.setItem(`motodoc-whats-new-${WHATS_NEW_VERSION}`, JSON.stringify(next));
+            } catch {}
+          }}
+        >
+          Got it
+        </button>
+      </div>
+      <ul>
+        {WHATS_NEW[isGarage ? 'garage' : 'driver'].map(([target, title, text]) => (
+          <li key={title}>
+            <a
+              href={`#${target}`}
+              onClick={(e) => {
+                if (!isGarage && target === 'bookings') {
+                  e.preventDefault();
+                  book();
+                }
+              }}
+            >
+              <strong>{title}</strong>
+              <span>{text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
   return (
     <div className={`dashboard md-has-side${sideHidden ? ' md-side-hidden' : ''}`}>
       <aside className="md-side" aria-label="Side menu">
@@ -1587,68 +1632,82 @@ export function Dashboard() {
       </aside>
       <main className="dash-main" key={selected}>
         {user.demo && <DemoBar persona={user.demo} />}
-        <header
-          className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
-          data-role={isGarage ? 'garage' : 'driver'}
-        >
-          <div>
-            <span className="eyebrow">Your MotoDoc</span>
-            <h1>
-              {selected === 'overview'
-                ? `Hello, ${user.name.split(' ')[0]}.`
-                : nav.find((n) => n[0] === selected)?.[2] || 'No access'}
-            </h1>
+        {selected === 'overview' && (
+          <header className="md-today">
             <p>
-              {selected === 'overview'
-                ? isGarage
-                  ? 'A clear view of your garage, and the people who trust it.'
-                  : 'Your car care, clearly organised.'
-                : selected === 'bookings'
-                  ? 'From your next appointment to the last repair.'
-                  : selected === 'memberships'
-                    ? 'Good things from a garage you know.'
-                    : selected === 'invoices'
-                      ? 'Your service costs, all in one place.'
-                      : selected === 'reminders'
-                        ? 'A little help remembering what’s next.'
-                        : selected === 'notifications'
-                          ? 'Every update that needs your attention, in one place.'
-                          : selected === 'plan'
-                            ? 'Free or Pro: pick what suits you.'
-                            : selected === 'recommendations'
-                              ? 'What each of your cars needs next, and why.'
-                              : selected === 'inspections'
-                                ? 'Katsastus dates and reminders for your cars.'
-                                : selected === 'assistant'
-                                  ? 'Quick answers about your car and MotoDoc, any time.'
-                                  : selected === 'refer'
-                                    ? 'Bring people you trust to MotoDoc.'
-                                    : selected === 'fuel-day'
-                                      ? 'Free fuel from MotoDoc at a partner station, one day only.'
-                                      : selected === 'marketplace'
-                                        ? 'Emergency help from nearby garages, with prices up front.'
-                                        : selected === 'team'
-                                          ? 'Who works with you, and what each person can see and do.'
-                                          : selected === 'no-access'
-                                            ? 'This part of the garage account isn’t shared with you.'
-                                            : 'Keep the details that matter together.'}
+              {new Date().toLocaleDateString(loc(), {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+              })}
             </p>
-          </div>
-          <span className="dash-connected">
-            <span /> Connected
-          </span>
-          {selected === 'overview' && (
-            <img
-              className="dash-home-photo"
-              src={
-                isGarage
-                  ? '/landing/assets/garage-owner.webp'
-                  : '/landing/assets/care-reminder.webp'
-              }
-              alt=""
-            />
-          )}
-        </header>
+            <h1>Today</h1>
+          </header>
+        )}
+        {selected !== 'overview' && (
+          <header
+            className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
+            data-role={isGarage ? 'garage' : 'driver'}
+          >
+            <div>
+              <span className="eyebrow">Your MotoDoc</span>
+              <h1>
+                {selected === 'overview'
+                  ? `Hello, ${user.name.split(' ')[0]}.`
+                  : nav.find((n) => n[0] === selected)?.[2] || 'No access'}
+              </h1>
+              <p>
+                {selected === 'overview'
+                  ? isGarage
+                    ? 'A clear view of your garage, and the people who trust it.'
+                    : 'Your car care, clearly organised.'
+                  : selected === 'bookings'
+                    ? 'From your next appointment to the last repair.'
+                    : selected === 'memberships'
+                      ? 'Good things from a garage you know.'
+                      : selected === 'invoices'
+                        ? 'Your service costs, all in one place.'
+                        : selected === 'reminders'
+                          ? 'A little help remembering what’s next.'
+                          : selected === 'notifications'
+                            ? 'Every update that needs your attention, in one place.'
+                            : selected === 'plan'
+                              ? 'Free or Pro: pick what suits you.'
+                              : selected === 'recommendations'
+                                ? 'What each of your cars needs next, and why.'
+                                : selected === 'inspections'
+                                  ? 'Katsastus dates and reminders for your cars.'
+                                  : selected === 'assistant'
+                                    ? 'Quick answers about your car and MotoDoc, any time.'
+                                    : selected === 'refer'
+                                      ? 'Bring people you trust to MotoDoc.'
+                                      : selected === 'fuel-day'
+                                        ? 'Free fuel from MotoDoc at a partner station, one day only.'
+                                        : selected === 'marketplace'
+                                          ? 'Emergency help from nearby garages, with prices up front.'
+                                          : selected === 'team'
+                                            ? 'Who works with you, and what each person can see and do.'
+                                            : selected === 'no-access'
+                                              ? 'This part of the garage account isn’t shared with you.'
+                                              : 'Keep the details that matter together.'}
+              </p>
+            </div>
+            <span className="dash-connected">
+              <span /> Connected
+            </span>
+            {selected === 'overview' && (
+              <img
+                className="dash-home-photo"
+                src={
+                  isGarage
+                    ? '/landing/assets/garage-owner.webp'
+                    : '/landing/assets/care-reminder.webp'
+                }
+                alt=""
+              />
+            )}
+          </header>
+        )}
         {error && (
           <div role="alert" className="dash-error">
             {error}
@@ -1663,50 +1722,7 @@ export function Dashboard() {
 
         {selected === 'overview' && (
           <>
-            {!isStaff && !hiddenNews.includes(user.role) && (
-              <article className="dash-tile dash-whats-new">
-                <div className="dash-whats-new-head">
-                  <div>
-                    <span className="eyebrow">What’s new</span>
-                    <h2>New in MotoDoc</h2>
-                  </div>
-                  <button
-                    type="button"
-                    className="dash-text-button"
-                    onClick={() => {
-                      const next = [...hiddenNews, user.role];
-                      setHiddenNews(next);
-                      try {
-                        localStorage.setItem(
-                          `motodoc-whats-new-${WHATS_NEW_VERSION}`,
-                          JSON.stringify(next),
-                        );
-                      } catch {}
-                    }}
-                  >
-                    Got it
-                  </button>
-                </div>
-                <ul>
-                  {WHATS_NEW[isGarage ? 'garage' : 'driver'].map(([target, title, text]) => (
-                    <li key={title}>
-                      <a
-                        href={`#${target}`}
-                        onClick={(e) => {
-                          if (!isGarage && target === 'bookings') {
-                            e.preventDefault();
-                            book();
-                          }
-                        }}
-                      >
-                        <strong>{title}</strong>
-                        <span>{text}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            )}
+            {isGarage && whatsNew}
             {!isStaff && <SetupChecklist user={user} data={data} navigate={navigate} />}
             {isGarage && <AvailabilityCard canEdit={allowed('bookings')} />}
             {isGarage && (
@@ -1718,125 +1734,46 @@ export function Dashboard() {
                 onSchedule={scheduleForCustomer}
               />
             )}
-            {!isGarage && fuelOffer(data) && !fuelOffer(data).pass && (
-              <a className="dash-tile fd-promo" href="#fuel-day">
-                <GasPumpIcon size={26} />
-                <span>
-                  <strong>{`${euro(fuelOffer(data).day.amount_cents)} of fuel on us`}</strong>
-                  <small>
-                    {`${fuelOffer(data).day.station_name} · ${fuelOffer(data).day.places_left} places left`}
-                  </small>
-                </span>
-                <ArrowRightIcon size={18} />
-              </a>
-            )}
             {!isGarage &&
-              data.vehicles.length > 0 &&
               (() => {
-                const car = [...data.vehicles].sort(
-                  (a, b) =>
-                    (deadlinesOf(a)[0]?.days ?? Infinity) - (deadlinesOf(b)[0]?.days ?? Infinity),
-                )[0];
-                const next = deadlinesOf(car)[0];
+                // Driver home, laid out like the reference app: fuel banner, a rating prompt,
+                // then Upcoming and Needs attention beside Your cars and Recent services.
+                const offer = fuelOffer(data);
+                const rate = data.bookings.find((b) => b.review_due);
                 const upcoming = data.bookings
                   .filter(
                     (b) =>
                       ['pending', 'confirmed'].includes(b.status) &&
                       Date.parse(b.starts_at) > Date.now(),
                   )
-                  .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
-                return (
-                  <article className="dash-tile dash-car-hero">
-                    <CarPicture vehicle={car} />
-                    <div>
-                      <span className="eyebrow">
-                        {data.vehicles.length > 1 ? 'Needs you first' : 'Your car'}
-                      </span>
-                      <h2>{`${car.make} ${car.model}`}</h2>
-                      <p>
-                        <span className="dash-plate">{car.registration}</span>
-                        {` ${[car.year, `${car.mileage.toLocaleString(loc())} km`].join(' · ')}`}
-                      </p>
-                      {next ? (
-                        <span
-                          className={`dash-deadline ${next.days < 0 ? 'late' : next.days <= 30 ? 'soon' : 'ok'}`}
-                        >
-                          {deadlineText(next)}
-                        </span>
-                      ) : (
-                        <span className="dash-deadline ok">No deadlines added</span>
-                      )}
-                      {upcoming && (
-                        <p className="dash-car-next">
-                          <CalendarBlankIcon size={17} />
-                          {`Next: ${upcoming.service} · ${upcoming.garage_name} · ${time(upcoming.starts_at)}`}
-                        </p>
-                      )}
-                      <div className="dash-tile-actions">
-                        <button className="button button-small" onClick={() => book()}>
-                          Book a service <ArrowRightIcon size={16} />
-                        </button>
-                        <button
-                          className="dash-text-button"
-                          onClick={() => {
-                            setCarDetail(car.id);
-                            navigate('vehicles');
-                          }}
-                        >
-                          Car details
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })()}
-            {!isGarage &&
-              data.bookings
-                .filter(
+                  .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+                const working = data.bookings.filter(
                   (b) =>
                     b.status === 'confirmed' &&
                     ['in_progress', 'finished', 'ready_for_pickup'].includes(b.stage),
-                )
-                .slice(0, 2)
-                .map((b) => {
-                  const step = STAGES.findIndex(([k]) => k === b.stage);
-                  return (
-                    <a className="dash-tile dash-tracker" href="#bookings" key={b.id}>
-                      <span className="eyebrow">
-                        {b.stage === 'ready_for_pickup'
-                          ? 'Ready for pickup'
-                          : b.stage === 'finished'
-                            ? 'Work finished'
-                            : 'Repair in progress'}
-                      </span>
-                      <strong>{`${b.service} · ${b.garage_name}`}</strong>
-                      <div className="dash-tracker-bar" aria-hidden="true">
-                        {STAGES.map(([k], i) => (
-                          <span key={k} className={i <= step ? 'done' : ''} />
-                        ))}
-                      </div>
-                      <small>
-                        {b.stage === 'ready_for_pickup' && b.pickup_at
-                          ? `Pick up from ${time(b.pickup_at)}`
-                          : `${b.make} ${b.model} · ${b.registration}`}
-                      </small>
-                    </a>
-                  );
-                })}
-            {!isGarage &&
-              (() => {
-                const rate = data.bookings.find((b) => b.review_due);
+                );
                 const unpaid = (data.invoices || []).filter(
                   (i) => i.state === 'unpaid' || i.state === 'overdue',
                 );
                 const soon = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+                const winter =
+                  [10, 11].includes(
+                    Number(
+                      new Date().toLocaleDateString('en-CA', {
+                        timeZone: 'Europe/Helsinki',
+                        month: 'numeric',
+                      }),
+                    ),
+                  ) && data.vehicles.length > 0;
+                // [target, title, detail, tone]
                 const items = [
                   ...(unpaid.length
                     ? [
                         [
                           'invoices',
-                          `${unpaid.length} unpaid ${unpaid.length === 1 ? 'invoice' : 'invoices'}: ${euro(unpaid.reduce((s, i) => s + i.totals.total, 0))}${unpaid.some((i) => i.state === 'overdue') ? ` · ${unpaid.filter((i) => i.state === 'overdue').length} overdue` : ''}`,
-                          unpaid.some((i) => i.state === 'overdue'),
+                          `${unpaid.length} unpaid ${unpaid.length === 1 ? 'invoice' : 'invoices'}`,
+                          euro(unpaid.reduce((s, i) => s + i.totals.total, 0)),
+                          unpaid.some((i) => i.state === 'overdue') ? 'late' : 'soon',
                         ],
                       ]
                     : []),
@@ -1845,161 +1782,314 @@ export function Dashboard() {
                       .filter((d) => d.days <= 30)
                       .map((d) => [
                         'vehicles',
-                        `${v.registration}: ${deadlineText(d)}`,
-                        d.days < 0,
+                        deadlineText(d),
+                        `${v.make} ${v.model} · ${v.registration}`,
+                        d.days < 0 ? 'late' : 'soon',
                       ]),
                   ),
                   ...data.reminders
                     .filter((r) => !r.done && r.due_date <= soon)
                     .slice(0, 3)
-                    .map((r) => ['reminders', `${r.title} · ${date(r.due_date)}`, false]),
+                    .map((r) => [
+                      'reminders',
+                      r.title,
+                      [r.registration, date(r.due_date)].filter(Boolean).join(' · '),
+                      r.due_date < new Date().toISOString().slice(0, 10) ? 'late' : 'soon',
+                    ]),
+                  ...(winter
+                    ? [['garages', 'Winter tyre season', 'Book a tyre change', 'info']]
+                    : []),
                 ];
+                const recent = (data['service-history'] || []).slice(0, 3);
+                const head = (title, target, count = 0) => (
+                  <div className="md-card-head">
+                    <h2>
+                      {title}
+                      {count > 0 && <span className="md-count">{count}</span>}
+                    </h2>
+                    {target && <a href={`#${target}`}>View all</a>}
+                  </div>
+                );
+                const empty = (text, action) => (
+                  <div className="md-card-empty">
+                    <p>{text}</p>
+                    {action}
+                  </div>
+                );
                 return (
                   <>
-                    {rate && (
-                      <a className="dash-tile dash-rate" href="#bookings">
-                        <StarIcon size={24} />
-                        <span>
-                          <strong>How did it go?</strong>
-                          <small>{`Rate ${rate.service} · ${rate.garage_name}`}</small>
+                    {offer && !offer.pass && (
+                      <a className="md-fuel" href="#fuel-day">
+                        <span className="md-fuel-icon">
+                          <GasPumpIcon size={22} />
                         </span>
-                        <ArrowRightIcon size={18} />
+                        <span className="md-fuel-text">
+                          <strong>
+                            <span>Fuel Day</span>
+                            {' · '}
+                            <span>{`${euro(offer.day.amount_cents)} of fuel on us`}</span>
+                          </strong>
+                          <small>
+                            {`${offer.day.station_name} · `}
+                            <span>{`${offer.day.places_left} places left`}</span>
+                          </small>
+                        </span>
+                        <span className="md-fuel-button">Get your pass</span>
                       </a>
                     )}
-                    {[10, 11].includes(
-                      Number(
-                        new Date().toLocaleDateString('en-CA', {
-                          timeZone: 'Europe/Helsinki',
-                          month: 'numeric',
-                        }),
-                      ),
-                    ) &&
-                      data.vehicles.length > 0 && (
-                        <button
-                          type="button"
-                          className="dash-tile dash-rate dash-winter"
-                          onClick={() => book()}
-                        >
-                          <SnowflakeIcon size={24} />
-                          <span>
-                            <strong>Winter tyre season</strong>
-                            <small>
-                              Studded tyres are allowed from 1 November. Book a tyre change before
-                              the first frost.
-                            </small>
+                    {working.slice(0, 2).map((b) => {
+                      const step = STAGES.findIndex(([k]) => k === b.stage);
+                      return (
+                        <a className="dash-tile dash-tracker" href="#bookings" key={b.id}>
+                          <span className="eyebrow">
+                            {b.stage === 'ready_for_pickup'
+                              ? 'Ready for pickup'
+                              : b.stage === 'finished'
+                                ? 'Work finished'
+                                : 'Repair in progress'}
                           </span>
-                          <ArrowRightIcon size={18} />
-                        </button>
-                      )}
-                    {!items.length &&
-                      !rate &&
-                      !data.bookings.some(
-                        (b) =>
-                          b.status === 'confirmed' &&
-                          ['in_progress', 'finished', 'ready_for_pickup'].includes(b.stage),
-                      ) && (
-                        <article className="dash-tile dash-rate dash-all-good">
-                          <SmileyIcon size={24} />
-                          <span>
-                            <strong>All good</strong>
-                            <small>Nothing needs your attention right now.</small>
-                          </span>
-                        </article>
-                      )}
-                    {items.length > 0 && (
-                      <article className="dash-tile dash-attention">
-                        <h2>Needs attention</h2>
-                        <ul>
-                          {items.map(([target, label, late]) => (
-                            <li key={label}>
-                              <a href={`#${target}`} className={late ? 'late' : ''}>
-                                <WarningCircleIcon size={18} />
-                                <span>{label}</span>
-                                <ArrowRightIcon size={15} />
-                              </a>
-                            </li>
-                          ))}
+                          <strong>{`${b.service} · ${b.garage_name}`}</strong>
+                          <div className="dash-tracker-bar" aria-hidden="true">
+                            {STAGES.map(([k], i) => (
+                              <span key={k} className={i <= step ? 'done' : ''} />
+                            ))}
+                          </div>
+                          <small>
+                            {b.stage === 'ready_for_pickup' && b.pickup_at
+                              ? `Pick up from ${time(b.pickup_at)}`
+                              : `${b.make} ${b.model} · ${b.registration}`}
+                          </small>
+                        </a>
+                      );
+                    })}
+                    {rate && (
+                      <section className="md-card md-rate">
+                        {head('Rate your latest service')}
+                        <ul className="md-list">
+                          <li>
+                            <span className="md-row-icon tone-amber">
+                              <StarIcon size={16} />
+                            </span>
+                            <span className="md-row-text">
+                              <strong>{rate.service}</strong>
+                              <small>{`${rate.garage_name} · ${date(rate.starts_at)}`}</small>
+                            </span>
+                            <a className="md-rate-button" href="#bookings">
+                              Rate
+                            </a>
+                          </li>
                         </ul>
-                      </article>
+                      </section>
                     )}
+                    <div className="md-home-grid">
+                      <section className="md-card md-span-2">
+                        {head('Upcoming', 'bookings')}
+                        {upcoming.length ? (
+                          <ul className="md-list">
+                            {upcoming.slice(0, 3).map((b) => (
+                              <li key={b.id}>
+                                <a href="#bookings">
+                                  <span
+                                    className={`md-row-icon${b.status === 'confirmed' ? ' tone-green' : ''}`}
+                                  >
+                                    <CalendarCheckIcon size={16} />
+                                  </span>
+                                  <span className="md-row-text">
+                                    <strong>{b.service}</strong>
+                                    <small>{`${b.garage_name} · ${time(b.starts_at)}`}</small>
+                                  </span>
+                                  <JobStatus booking={b} />
+                                  <CaretRightIcon className="md-row-caret" size={16} />
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          empty(
+                            'No upcoming bookings.',
+                            <button className="button button-small" onClick={() => book()}>
+                              Book a service <ArrowRightIcon size={16} />
+                            </button>,
+                          )
+                        )}
+                      </section>
+                      <section className="md-card">
+                        {head('Your cars', 'vehicles')}
+                        {data.vehicles.length ? (
+                          <ul className="md-list">
+                            {data.vehicles.slice(0, 3).map((v) => (
+                              <li key={v.id}>
+                                <a href="#vehicles" onClick={() => setCarDetail(v.id)}>
+                                  <span className="md-row-icon tone-green">
+                                    <CarIcon size={16} />
+                                  </span>
+                                  <span className="md-row-text">
+                                    <strong>{`${v.make} ${v.model}`}</strong>
+                                    <small>
+                                      {[v.year, v.registration].filter(Boolean).join(' · ')}
+                                    </small>
+                                  </span>
+                                  <CaretRightIcon className="md-row-caret" size={16} />
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          empty(
+                            'No cars yet.',
+                            <button className="button button-small" onClick={() => changeVehicle()}>
+                              Add your first vehicle
+                            </button>,
+                          )
+                        )}
+                      </section>
+                      <section className="md-card md-span-2">
+                        {head('Needs attention', '', items.length)}
+                        {items.length ? (
+                          <ul className="md-list">
+                            {items.map(([target, title, detail, tone]) => (
+                              <li key={`${target}-${title}-${detail}`}>
+                                <a href={`#${target}`}>
+                                  <span
+                                    className={`md-row-icon tone-${tone === 'late' ? 'red' : tone === 'soon' ? 'amber' : 'green'}`}
+                                  >
+                                    {tone === 'info' ? (
+                                      <SnowflakeIcon size={16} />
+                                    ) : (
+                                      <WarningCircleIcon size={16} />
+                                    )}
+                                  </span>
+                                  <span className="md-row-text">
+                                    <strong>{title}</strong>
+                                    <small>{detail}</small>
+                                  </span>
+                                  {tone !== 'info' && (
+                                    <span
+                                      className={`md-row-tag tone-${tone === 'late' ? 'red' : 'amber'}`}
+                                    >
+                                      {tone === 'late' ? 'Overdue' : 'Soon'}
+                                    </span>
+                                  )}
+                                  <CaretRightIcon className="md-row-caret" size={16} />
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          empty('Nothing needs your attention right now.')
+                        )}
+                      </section>
+                      <section className="md-card">
+                        {head('Recent services', 'history')}
+                        {recent.length ? (
+                          <ul className="md-list">
+                            {recent.map((r) => (
+                              <li key={r.id}>
+                                <a href="#history">
+                                  <span className="md-row-icon">
+                                    <ClockCounterClockwiseIcon size={16} />
+                                  </span>
+                                  <span className="md-row-text">
+                                    <strong>{r.service}</strong>
+                                    <small>{`${r.garage_name} · ${date(r.performed_at)}`}</small>
+                                  </span>
+                                  {r.cost_cents != null && (
+                                    <span className="md-row-value">{euro(r.cost_cents)}</span>
+                                  )}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          empty('No services yet.')
+                        )}
+                      </section>
+                    </div>
+                    {whatsNew}
                   </>
                 );
               })()}
-            <div className="dash-stats">
-              {[
-                [CalendarBlankIcon, 'Upcoming bookings', data.overview.upcoming],
-                [CheckCircleIcon, 'Services completed', data.overview.completed],
-                isGarage && !allowed('invoicing')
-                  ? allowed('customers')
-                    ? [UsersIcon, 'Customers', data.customers.length]
-                    : [ChatCircleIcon, 'Messages', data.messages.length]
-                  : [
-                      ReceiptIcon,
-                      isGarage ? 'Awaiting payment' : 'Outstanding invoices',
-                      euro(data.overview.invoiceTotals.unpaid),
-                    ],
-              ].map(([Icon, label, value]) => (
-                <article key={label}>
-                  <Icon size={23} />
-                  <p>{label}</p>
-                  <strong>{value}</strong>
-                </article>
-              ))}
-            </div>
-            <div className="dash-section-heading">
-              <h2>Your bookings</h2>
-              <button className="dash-text-button" onClick={() => navigate('bookings')}>
-                View all <ArrowRightIcon size={16} />
-              </button>
-            </div>
-            {data.overview.recentBookings.length ? (
-              rows(data.overview.recentBookings)
-            ) : (
-              <Empty
-                icon={CalendarBlankIcon}
-                title={isGarage ? 'Ready for your first booking' : 'Let’s get your car connected'}
-                action={
-                  <button
-                    className="button button-small"
-                    onClick={() =>
-                      isGarage
-                        ? profile()
-                        : data.vehicles.length
-                          ? navigate('garages')
-                          : changeVehicle()
+            {isGarage && (
+              <>
+                <div className="dash-stats">
+                  {[
+                    [CalendarBlankIcon, 'Upcoming bookings', data.overview.upcoming],
+                    [CheckCircleIcon, 'Services completed', data.overview.completed],
+                    isGarage && !allowed('invoicing')
+                      ? allowed('customers')
+                        ? [UsersIcon, 'Customers', data.customers.length]
+                        : [ChatCircleIcon, 'Messages', data.messages.length]
+                      : [
+                          ReceiptIcon,
+                          isGarage ? 'Awaiting payment' : 'Outstanding invoices',
+                          euro(data.overview.invoiceTotals.unpaid),
+                        ],
+                  ].map(([Icon, label, value]) => (
+                    <article key={label}>
+                      <Icon size={23} />
+                      <p>{label}</p>
+                      <strong>{value}</strong>
+                    </article>
+                  ))}
+                </div>
+                <div className="dash-section-heading">
+                  <h2>Your bookings</h2>
+                  <button className="dash-text-button" onClick={() => navigate('bookings')}>
+                    View all <ArrowRightIcon size={16} />
+                  </button>
+                </div>
+                {data.overview.recentBookings.length ? (
+                  rows(data.overview.recentBookings)
+                ) : (
+                  <Empty
+                    icon={CalendarBlankIcon}
+                    title={
+                      isGarage ? 'Ready for your first booking' : 'Let’s get your car connected'
+                    }
+                    action={
+                      <button
+                        className="button button-small"
+                        onClick={() =>
+                          isGarage
+                            ? profile()
+                            : data.vehicles.length
+                              ? navigate('garages')
+                              : changeVehicle()
+                        }
+                      >
+                        {isGarage
+                          ? 'Set up your garage'
+                          : data.vehicles.length
+                            ? 'Find a garage'
+                            : 'Add your first vehicle'}{' '}
+                        <ArrowRightIcon size={16} />
+                      </button>
                     }
                   >
                     {isGarage
-                      ? 'Set up your garage'
-                      : data.vehicles.length
-                        ? 'Find a garage'
-                        : 'Add your first vehicle'}{' '}
-                    <ArrowRightIcon size={16} />
-                  </button>
-                }
-              >
-                {isGarage
-                  ? 'Complete your garage profile and list your services so drivers can find you.'
-                  : 'Add your vehicle, find a garage, and book your next service.'}
-              </Empty>
+                      ? 'Complete your garage profile and list your services so drivers can find you.'
+                      : 'Add your vehicle, find a garage, and book your next service.'}
+                  </Empty>
+                )}
+                <div className="dash-overview-note">
+                  <WrenchIcon size={25} />
+                  <div>
+                    <h3>
+                      {isGarage
+                        ? 'More time for what you do best.'
+                        : 'A familiar face for every service.'}
+                    </h3>
+                    <p>
+                      {isGarage && !allowed('invoicing')
+                        ? 'Your jobs, customers and messages, all in one place.'
+                        : isGarage
+                          ? `Payments recorded as received: ${euro(data.overview.invoiceTotals.paid)}. These are your recorded payments, not processed transactions.`
+                          : 'Bookings, records, and reminders stay together in your MotoDoc account.'}
+                    </p>
+                  </div>
+                </div>
+              </>
             )}
-            <div className="dash-overview-note">
-              <WrenchIcon size={25} />
-              <div>
-                <h3>
-                  {isGarage
-                    ? 'More time for what you do best.'
-                    : 'A familiar face for every service.'}
-                </h3>
-                <p>
-                  {isGarage && !allowed('invoicing')
-                    ? 'Your jobs, customers and messages, all in one place.'
-                    : isGarage
-                      ? `Payments recorded as received: ${euro(data.overview.invoiceTotals.paid)}. These are your recorded payments, not processed transactions.`
-                      : 'Bookings, records, and reminders stay together in your MotoDoc account.'}
-                </p>
-              </div>
-            </div>
           </>
         )}
 

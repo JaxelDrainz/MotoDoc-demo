@@ -3252,6 +3252,19 @@ export const fiStrings = {
   'Side menu': 'Sivupalkki',
   'Hide menu': 'Sulje sivupalkki',
   'Show menu': 'Avaa sivupalkki',
+  Today: 'Tänään',
+  Soon: 'Pian',
+  'Your cars': 'Autoni',
+  'Recent services': 'Viimeisimmät huollot',
+  Rate: 'Arvioi',
+  'Rate your latest service': 'Arvioi viimeisimmät huoltosi',
+  'No upcoming bookings.': 'Ei tulevia varauksia.',
+  'No services yet.': 'Ei vielä huoltoja.',
+  'No cars yet.': 'Ei vielä autoja.',
+  'Get your pass': 'Hae lippu',
+  '{x} places left': '{x} paikkaa jäljellä',
+  '1 unpaid invoice': '1 maksamaton lasku',
+  '{x} unpaid invoices': '{x} maksamatonta laskua',
 };
 
 export const fiGlossary = [
