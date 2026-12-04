@@ -670,3 +670,40 @@ a:focus-visible {
   border: 0;
   box-shadow: none;
 }
+
+/* Sign-in and sign-up: the top bar and the photo stay in place while the form scrolls */
+.auth-page .auth-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: inherit;
+}
+@media (min-width: 1001px) {
+  .auth-page .auth-story {
+    top: 68px;
+  }
+}
+
+/* Dark mode: no light strip below the page while it loads */
+:root[data-theme='dark'] {
+  background: #0f1410;
+}
+.md-page-loading {
+  min-height: 100dvh;
+}
+@media (min-width: 1001px) {
+  /* The photo is pinned to the left half; the small footer sits under the form */
+  .auth-page .auth-story {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    width: 50%;
+    height: calc(100dvh - 68px);
+  }
+  .auth-page .auth-footer {
+    width: 50%;
+    margin-left: 50%;
+    padding-inline: 24px;
+    box-sizing: border-box;
+  }
+}
