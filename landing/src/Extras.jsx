@@ -11,7 +11,9 @@ import {
   CopyIcon,
   CrownIcon,
   InfoIcon,
+  LightningIcon,
   ShieldCheckIcon,
+  SparkleIcon,
   ThumbsUpIcon,
   WarningCircleIcon,
   WarningIcon,
@@ -91,83 +93,107 @@ export function PlanPanel({ open }) {
         ]
       : [`${info.usage.customers} of ${FREE_LIMITS.customers} customers`];
   return (
-    <>
-      {info.launch_bonus && (
-        <article className="dash-tile ex-bonus">
-          <CrownIcon size={24} />
-          <p>
-            <strong>Launch bonus:</strong> everyone gets Pro for free while MotoDoc is new.
-          </p>
-        </article>
-      )}
-      <div className="dash-section-heading">
-        <h2>Choose your plan</h2>
-        <div className="mem-toggle" role="group" aria-label="Billing period">
-          <button aria-pressed={!yearly} onClick={() => setYearly(false)}>
+    <div className="md-plan">
+      <header className="md-plan-head">
+        <span className="md-plan-badge">
+          <SparkleIcon size={16} /> Platform subscription
+        </span>
+        <h1>Choose your plan</h1>
+        <p>
+          {info.role === 'driver'
+            ? 'Get more out of MotoDoc with premium driver features.'
+            : 'Unlock advanced tools to grow your garage business.'}
+        </p>
+        <div className="md-plan-toggle" role="group" aria-label="Billing period">
+          <button type="button" aria-pressed={!yearly} onClick={() => setYearly(false)}>
             Monthly
           </button>
-          <button aria-pressed={yearly} onClick={() => setYearly(true)}>
-            Yearly · Save 17%
+          <button type="button" aria-pressed={yearly} onClick={() => setYearly(true)}>
+            Yearly <span>Save 17%</span>
           </button>
         </div>
-      </div>
-      <div className="ex-plans">
+      </header>
+      {info.launch_bonus && (
+        <p className="md-plan-bonus">
+          <CrownIcon size={18} />
+          <span>
+            <strong>Launch bonus:</strong> everyone gets Pro for free while MotoDoc is new.
+          </span>
+        </p>
+      )}
+      <div className="md-plan-grid">
         {['free', 'pro'].map((key) => {
           const current = info.plan === key;
+          const pro = key === 'pro';
           return (
-            <article className={`ex-plan${key === 'pro' ? ' featured' : ''}`} key={key}>
-              {key === 'pro' && (
-                <span className="mem-recommended">
-                  <ThumbsUpIcon size={14} /> Recommended
+            <article className={`md-plan-card${pro ? ' is-pro' : ''}`} key={key}>
+              {pro && <span className="md-plan-rec">Recommended</span>}
+              <div className="md-plan-name">
+                <span className="md-plan-icon">
+                  {pro ? <CrownIcon size={20} /> : <LightningIcon size={20} />}
                 </span>
+                <div>
+                  <h3>{pro ? 'Pro' : 'Free'}</h3>
+                  {current && <small>Current plan</small>}
+                </div>
+              </div>
+              <p className="md-plan-price">
+                {key === 'free' ? (
+                  <strong>{euro(0)}</strong>
+                ) : info.launch_bonus ? (
+                  <>
+                    <strong>{euro(0)}</strong> <span>during launch</span>
+                  </>
+                ) : (
+                  <>
+                    <strong>{euro(yearly ? year : month)}</strong>{' '}
+                    <span>{yearly ? '/ year' : '/ month'}</span>
+                  </>
+                )}
+              </p>
+              {pro && info.launch_bonus && (
+                <small className="md-plan-then">
+                  <span>Then</span> <span>{euro(yearly ? year : month)}</span>{' '}
+                  <span>{yearly ? '/ year' : '/ month'}</span>
+                </small>
               )}
-              <h3>{key === 'pro' ? 'Pro' : 'Free'}</h3>
-              <strong className="mem-plan-price">
-                {key === 'free'
-                  ? euro(0)
-                  : info.launch_bonus
-                    ? `${euro(0)} during launch`
-                    : yearly
-                      ? `${euro(year)} / year`
-                      : `${euro(month)} / month`}
-              </strong>
-              {key === 'pro' && info.launch_bonus && (
-                <small>{`Then ${yearly ? `${euro(year)} / year` : `${euro(month)} / month`}`}</small>
-              )}
-              <ul className="mem-benefits">
+              <ul className="md-plan-list">
                 {features[key].map((f) => (
                   <li key={f}>
-                    <CheckIcon size={15} weight="bold" />
+                    <CheckIcon size={16} weight="bold" />
                     <span>{f}</span>
                   </li>
                 ))}
               </ul>
               {current ? (
-                <span className="ex-current">Current plan</span>
+                <button type="button" className="md-ghost md-plan-btn" disabled>
+                  Current plan
+                </button>
               ) : info.can_change ? (
                 <button
-                  className={key === 'pro' ? 'button button-small' : 'dash-secondary'}
+                  type="button"
+                  className={`${pro ? 'md-primary' : 'md-ghost'} md-plan-btn`}
                   onClick={() => change(key)}
                 >
-                  {key === 'pro' ? 'Upgrade to Pro' : 'Switch to Free'}
+                  {pro ? 'Upgrade to Pro' : 'Switch to Free'}
                 </button>
               ) : (
-                <small>Only the garage owner can change the plan.</small>
+                <small className="md-plan-then">Only the garage owner can change the plan.</small>
               )}
             </article>
           );
         })}
       </div>
       {info.plan === 'free' && (
-        <p className="dash-help">{`You’re using ${usage.join(' and ')}.`}</p>
+        <p className="md-plan-foot">{`You’re using ${usage.join(' and ')}.`}</p>
       )}
       {!info.launch_bonus && (
-        <p className="dash-help">
+        <p className="md-plan-foot">
           Pro can’t be bought online yet because payments aren’t connected. It will be available
           soon.
         </p>
       )}
-    </>
+    </div>
   );
 }
 

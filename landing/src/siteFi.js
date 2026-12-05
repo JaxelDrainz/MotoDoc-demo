@@ -3605,6 +3605,12 @@ export const fiStrings = {
   'Quotes won': 'Voitetut tarjoukset',
   'Open requests': 'Avoimet pyynnöt',
   'Your quote': 'Tarjouksesi',
+  'Platform subscription': 'Palvelutilaus',
+  'during launch': 'julkaisun ajan',
+  Then: 'Sen jälkeen',
+  'Garage settings': 'Korjaamon asetukset',
+  'Profile settings': 'Profiilin asetukset',
+  'Your account, sign-in and notifications.': 'Tilisi, kirjautuminen ja ilmoitukset.',
 };
 
 export const fiGlossary = [

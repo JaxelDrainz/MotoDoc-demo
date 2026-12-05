@@ -235,6 +235,8 @@ const OWN_HEADER = [
   'services',
   'reviews',
   'profile',
+  'plan',
+  'account',
 ];
 
 const REMINDER_TYPES = [
@@ -3065,55 +3067,65 @@ export function Dashboard() {
             );
           })()}
         {selected === 'account' && (
-          <article className="dash-tile dash-account-settings">
-            <LockKeyIcon size={30} />
-            <h2>Your account</h2>
-            <p>
-              {user.name} · {user.email}
-            </p>
-            <h3>{isGarage ? 'Garage photo or logo' : 'Profile photo'}</h3>
-            <p>
-              {isGarage
-                ? 'Shown to drivers on their workshop card and in messages.'
-                : 'Shown to garages you book with and in messages.'}
-            </p>
-            <PhotoUpload
+          <div className="md-acct">
+            <header className="md-page-head">
+              <div>
+                <h1>{isGarage ? 'Garage settings' : 'Profile settings'}</h1>
+                <p>Your account, sign-in and notifications.</p>
+              </div>
+            </header>
+            <section className="md-card md-acct-card">
+              <div className="md-acct-id">
+                <span className="md-prof-avatar">{(user.name || '?').charAt(0)}</span>
+                <div>
+                  <strong>{user.name}</strong>
+                  <small>{user.email}</small>
+                </div>
+              </div>
+              <h3>{isGarage ? 'Garage photo or logo' : 'Profile photo'}</h3>
+              <p className="set-hint">
+                {isGarage
+                  ? 'Shown to drivers on their workshop card and in messages.'
+                  : 'Shown to garages you book with and in messages.'}
+              </p>
+              <PhotoUpload
+                user={user}
+                onChange={async (message) => {
+                  const result = await api('/auth/me');
+                  setUser(result.user);
+                  await load(result.user);
+                  setNotice(message);
+                }}
+              />
+              <h3>Google Sign-In</h3>
+              {user.googleLinked ? (
+                <p className="set-hint">
+                  Connected. You can use Google to sign in to this account.
+                </p>
+              ) : (
+                <>
+                  <p className="set-hint">
+                    Connect the Google account with the same email address to use it for future
+                    sign-ins.
+                  </p>
+                  <ConnectGoogle
+                    onLinked={async () => {
+                      const result = await api('/auth/me');
+                      setUser(result.user);
+                      setNotice('Google Sign-In connected to your account.');
+                    }}
+                  />
+                </>
+              )}
+            </section>
+            <AccountSettings
               user={user}
-              onChange={async (message) => {
+              onSaved={async () => {
                 const result = await api('/auth/me');
                 setUser(result.user);
-                await load(result.user);
-                setNotice(message);
               }}
             />
-            <h3>Google Sign-In</h3>
-            {user.googleLinked ? (
-              <p>Connected. You can use Google to sign in to this account.</p>
-            ) : (
-              <>
-                <p>
-                  Connect the Google account with the same email address to use it for future
-                  sign-ins.
-                </p>
-                <ConnectGoogle
-                  onLinked={async () => {
-                    const result = await api('/auth/me');
-                    setUser(result.user);
-                    setNotice('Google Sign-In connected to your account.');
-                  }}
-                />
-              </>
-            )}
-          </article>
-        )}
-        {selected === 'account' && (
-          <AccountSettings
-            user={user}
-            onSaved={async () => {
-              const result = await api('/auth/me');
-              setUser(result.user);
-            }}
-          />
+          </div>
         )}
       </main>
       <nav className="dash-bottom-nav" aria-label="Quick navigation">
