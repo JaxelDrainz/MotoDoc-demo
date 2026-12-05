@@ -1684,12 +1684,8 @@ export function Dashboard() {
           !(selected === 'memberships' && isGarage) &&
           !(selected === 'customers' && data.customers?.length > 0) &&
           selected !== 'vehicles' && (
-            <header
-              className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
-              data-role={isGarage ? 'garage' : 'driver'}
-            >
+            <header className="md-page-head md-generic-head">
               <div>
-                <span className="eyebrow">Your MotoDoc</span>
                 <h1>
                   {selected === 'overview'
                     ? `Hello, ${user.name.split(' ')[0]}.`
@@ -1731,20 +1727,6 @@ export function Dashboard() {
                                                 : 'Keep the details that matter together.'}
                 </p>
               </div>
-              <span className="dash-connected">
-                <span /> Connected
-              </span>
-              {selected === 'overview' && (
-                <img
-                  className="dash-home-photo"
-                  src={
-                    isGarage
-                      ? '/landing/assets/garage-owner.webp'
-                      : '/landing/assets/care-reminder.webp'
-                  }
-                  alt=""
-                />
-              )}
             </header>
           )}
         {error && (

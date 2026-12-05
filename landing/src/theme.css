@@ -574,17 +574,17 @@ a:focus-visible {
   font-size: 13px;
   color: #667160;
 }
-/* Buttons: ink pill for the main action, white pill for the rest */
+/* Buttons: green pill for the main action (as in the reference app), white pill for the rest */
 .dashboard .dash-main :is(.button, .button-small) {
   border-radius: 999px;
-  background: #171c18;
-  border: 1px solid #171c18;
+  background: #1a9e51;
+  border: 1px solid #1a9e51;
   color: #fff;
   font-weight: 700;
 }
 .dashboard .dash-main :is(.button, .button-small):hover {
-  background: #2c352d;
-  border-color: #2c352d;
+  background: #158a46;
+  border-color: #158a46;
   color: #fff;
 }
 .dashboard .dash-main :is(.button-outline, .button-white, .dash-secondary) {
@@ -642,7 +642,11 @@ a:focus-visible {
   background: #171d18;
   border-color: #2a332b;
 }
-:root[data-theme='dark'] .dashboard .dash-main :is(.button, .button-small),
+:root[data-theme='dark'] .dashboard .dash-main :is(.button, .button-small) {
+  background: #1a9e51;
+  border-color: #1a9e51;
+  color: #fff;
+}
 :root[data-theme='dark'] .dashboard .dash-avatar,
 :root[data-theme='dark'] .demo-bar-badge {
   background: #e9eee7;

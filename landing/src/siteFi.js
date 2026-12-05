@@ -3611,6 +3611,12 @@ export const fiStrings = {
   'Garage settings': 'Korjaamon asetukset',
   'Profile settings': 'Profiilin asetukset',
   'Your account, sign-in and notifications.': 'Tilisi, kirjautuminen ja ilmoitukset.',
+  'stopped offering memberships.': 'lopetti jäsenyyksien tarjoamisen.',
+  'Your benefits stay until': 'Etusi ovat voimassa',
+  'Cancelled, won’t renew. Your benefits stay until': 'Peruttu, ei uusiudu. Etusi ovat voimassa',
+  Covers: 'Kattaa',
+  'no cars': 'ei autoja',
+  'a year': 'vuodessa',
 };
 
 export const fiGlossary = [

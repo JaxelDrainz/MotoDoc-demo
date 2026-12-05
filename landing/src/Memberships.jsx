@@ -65,13 +65,37 @@ function Benefits({ items, extra }) {
 }
 
 function stateNote(m) {
-  if (m.state === 'refunded') return `Refund of ${euro(m.refund_cents)} requested.`;
-  if (m.state === 'ended') return `Ended ${longDate(m.ended_at || m.renews_at)}.`;
+  if (m.state === 'refunded')
+    return (
+      <>
+        <span>Refund requested</span>: <span>{euro(m.refund_cents)}</span>
+      </>
+    );
+  if (m.state === 'ended')
+    return (
+      <>
+        <span>Ended</span> <span>{longDate(m.ended_at || m.renews_at)}</span>
+      </>
+    );
   if (m.garage_stopped)
-    return `${m.garage_name} stopped offering memberships. Your benefits stay until ${longDate(m.renews_at)}.`;
+    return (
+      <>
+        <span>{m.garage_name}</span> <span>stopped offering memberships.</span>{' '}
+        <span>Your benefits stay until</span> <span>{longDate(m.renews_at)}</span>
+      </>
+    );
   if (m.state === 'ends')
-    return `Cancelled. Your benefits stay until ${longDate(m.renews_at)}, and it won’t renew.`;
-  return `Renews ${longDate(m.renews_at)}`;
+    return (
+      <>
+        <span>Cancelled, won’t renew. Your benefits stay until</span>{' '}
+        <span>{longDate(m.renews_at)}</span>
+      </>
+    );
+  return (
+    <>
+      <span>Renews</span> <span>{longDate(m.renews_at)}</span>
+    </>
+  );
 }
 
 function garageNote(m) {
@@ -245,7 +269,8 @@ export function DriverMemberships({ data, open, navigate, reload }) {
             </p>
             <p className="mem-cars">
               <CarIcon size={17} />
-              <span>{`Covers ${current.vehicles.map(carName).join(', ') || 'no cars'}`}</span>
+              <span>Covers</span>{' '}
+              <span>{current.vehicles.map(carName).join(', ') || 'no cars'}</span>
             </p>
             <Benefits
               items={
@@ -254,10 +279,17 @@ export function DriverMemberships({ data, open, navigate, reload }) {
               extra={current.plan_kind === 'basic' ? [] : lines(current.benefits)}
             />
             <p className="mem-price">
-              {current.billing === 'instalments'
-                ? `3 × ${euro(Math.round(current.price_cents / 3))} a year`
-                : `${euro(current.price_cents)} a year`}
-              <small>{`Member since ${monthYear(current.member_since)}`}</small>
+              <span>
+                <span>
+                  {current.billing === 'instalments'
+                    ? `3 × ${euro(Math.round(current.price_cents / 3))}`
+                    : euro(current.price_cents)}
+                </span>{' '}
+                <span>a year</span>
+              </span>
+              <small>
+                <span>Member since</span> <span>{monthYear(current.member_since)}</span>
+              </small>
             </p>
             <div className="mem-buttons">
               {current.state === 'ends' && !current.garage_stopped && current.offering && (
