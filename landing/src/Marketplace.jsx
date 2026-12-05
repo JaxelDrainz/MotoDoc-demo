@@ -1,9 +1,17 @@
 import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowRightIcon,
+  CalendarBlankIcon,
+  CaretUpIcon,
   CarIcon,
+  ChatCircleIcon,
+  CheckIcon,
+  ClockIcon,
+  FileTextIcon,
   ImageIcon,
-  LifebuoyIcon,
+  MagnifyingGlassIcon,
+  WrenchIcon,
   MapPinIcon,
   PlusIcon,
   StarIcon,
@@ -413,7 +421,9 @@ function Wizard({ vehicles, user, onClose, onDone }) {
 export function DriverMarketplace({ data, user, open, reload }) {
   const [requests, setRequests] = useState(null),
     [tab, setTab] = useState('open'),
-    [wizard, setWizard] = useState(false);
+    [wizard, setWizard] = useState(false),
+    [query, setQuery] = useState(''),
+    [shown, setShown] = useState([]);
   const load = useCallback(
     () =>
       api('/market/requests')
@@ -499,132 +509,246 @@ export function DriverMarketplace({ data, user, open, reload }) {
         await load();
       },
     });
-  const list = groups[tab];
+  const q = query.trim().toLowerCase();
+  const list = groups[tab].filter(
+    (r) =>
+      !q ||
+      `${r.service} ${r.description} ${r.make} ${r.model} ${r.registration} ${r.area}`
+        .toLowerCase()
+        .includes(q),
+  );
+  const toggle = (id) =>
+    setShown((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+  const quotesIn = requests.reduce((n, r) => n + r.quotes.length, 0);
   return (
-    <>
-      <article className="dash-tile mk-intro">
-        <LifebuoyIcon size={28} />
+    <div className="md-em">
+      <section className="md-card md-em-head">
         <div>
-          <h2>Get help fast</h2>
-          <p>
-            Tell us what’s wrong. Nearby garages reply with when they can help and what it costs,
-            and you choose.
-          </p>
+          <span className="md-eyebrow md-dot">Get help fast</span>
+          <h1>Emergency help</h1>
+          <p>Post an urgent repair request and compare offers from nearby garages.</p>
         </div>
-        <button className="button button-small" onClick={() => setWizard(true)}>
-          Request help <PlusIcon size={16} />
+        <button className="md-primary" onClick={() => setWizard(true)}>
+          <PlusIcon size={16} weight="bold" /> Request help
         </button>
-      </article>
-      <div className="mk-tabs md-scroll-x" role="tablist">
+      </section>
+      <section className="md-card md-em-metrics">
         {[
-          ['open', 'Open', waiting],
-          ['booked', 'Booked', groups.booked.length],
-          ['closed', 'Closed', groups.closed.length],
-        ].map(([key, label, count]) => (
-          <button
-            key={key}
-            role="tab"
-            aria-selected={tab === key}
-            className={tab === key ? 'active' : ''}
-            onClick={() => setTab(key)}
-          >
-            {label}
-            {count > 0 && <span className="mk-count">{count}</span>}
-          </button>
+          [FileTextIcon, 'My requests', requests.length],
+          [ClockIcon, 'Open now', requests.filter((r) => r.status === 'open').length],
+          [ChatCircleIcon, 'Offers received', quotesIn],
+        ].map(([Icon, label, value]) => (
+          <div key={label}>
+            <span className="md-em-micon">
+              <Icon size={20} />
+            </span>
+            <div>
+              <strong>{value}</strong>
+              <small>{label}</small>
+            </div>
+          </div>
         ))}
-      </div>
-      {list.length ? (
-        <div className="mk-list">
-          {list.map((r) => (
-            <article className="dash-tile mk-request" key={r.id}>
-              <header>
-                <div>
-                  <h3>{r.service}</h3>
-                  <small>{ago(r.created_at)}</small>
-                </div>
-                <div className="mk-pills">
-                  <span className={`mk-pill urgency-${r.urgency}`}>{urgencyName(r.urgency)}</span>
-                  {r.kind === 'custom' && <span className="mk-pill">Custom request</span>}
-                  <span className="mk-pill strong">
-                    {r.status === 'booked'
-                      ? 'Booked'
-                      : r.status === 'closed'
-                        ? 'Closed'
-                        : plural(r.quotes.length, 'offer', 'offers')}
-                  </span>
-                </div>
-              </header>
-              <RequestFacts r={r} />
-              <p className="mk-description">{r.description}</p>
-              <Photos urls={r.photos} />
-              {r.status === 'closed' && r.quotes.length > 0 && (
-                <p className="mk-note">
-                  Closed to new offers. You can still accept one you received.
-                </p>
-              )}
-              {r.quotes.length > 0 && (
-                <ol className="mk-offers">
-                  {r.quotes.map((q, i) => (
-                    <li key={q.id} className={q.status === 'accepted' ? 'accepted' : ''}>
-                      <div>
-                        <strong>{q.garage_name}</strong>
-                        {i === 0 && r.status !== 'booked' && (
-                          <span className="mk-pill">Soonest</span>
-                        )}
-                        {q.status === 'accepted' && (
-                          <span className="mk-pill strong">Accepted</span>
-                        )}
-                        <small>
-                          <StarIcon size={12} weight="fill" />
-                          {q.review_count ? ` ${q.rating} (${q.review_count})` : ' New'}
-                        </small>
-                      </div>
-                      <p>
-                        <strong>{euro(q.price_cents)}</strong>
-                        {` · ${when(q.starts_at)} · takes about ${durationLabel(q.minutes)}`}
-                      </p>
-                      {q.notes && <p className="mk-quote-notes">{q.notes}</p>}
-                      {r.status !== 'booked' && (
-                        <div className="mk-buttons">
-                          <button className="dash-text-button" onClick={() => view(q, r)}>
-                            View
-                          </button>
-                          <button
-                            className="button button-small"
-                            onClick={() => confirmAccept(q, r)}
-                          >
-                            Accept & book
-                          </button>
-                        </div>
-                      )}
-                    </li>
-                  ))}
-                </ol>
-              )}
-              {r.status === 'open' && !r.quotes.length && (
-                <p className="dash-help">Waiting for offers from nearby garages.</p>
-              )}
-              {r.status === 'booked' && (
-                <a className="dash-text-button" href="#bookings">
-                  See your booking
-                </a>
-              )}
-              {r.status === 'open' && (
-                <button className="dash-text-button muted mk-close" onClick={() => close(r)}>
-                  Close request
-                </button>
-              )}
-            </article>
-          ))}
+      </section>
+      <section className="md-card md-em-bar">
+        <div>
+          <h2>My requests</h2>
+          <p className="md-muted">Track your requests and review garage offers.</p>
         </div>
+        <div className="md-em-tools">
+          <label className="md-search">
+            <MagnifyingGlassIcon size={16} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search requests"
+              aria-label="Search requests"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <div className="md-seg" role="tablist" aria-label="Request status">
+            {[
+              ['open', 'Open', waiting],
+              ['booked', 'Booked', groups.booked.length],
+              ['closed', 'Closed', groups.closed.length],
+            ].map(([key, label, count]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                className={tab === key ? 'active' : ''}
+                onClick={() => setTab(key)}
+              >
+                {label}
+                {count > 0 && <span className="md-em-count">{count}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      {list.length ? (
+        <ul className="md-em-list">
+          {list.map((r) => {
+            const open_ = shown.includes(r.id);
+            return (
+              <li key={r.id} className="md-card md-em-item">
+                <div className="md-em-row">
+                  <span className="md-em-icon">
+                    <WrenchIcon size={20} />
+                  </span>
+                  <div className="md-em-body">
+                    <p className="md-em-title">
+                      <strong>{r.service}</strong>
+                      <span className={`mk-pill urgency-${r.urgency}`}>
+                        {urgencyName(r.urgency)}
+                      </span>
+                      {r.kind === 'custom' && <span className="mk-pill">Custom request</span>}
+                      <span className={`md-em-state is-${r.status}`}>
+                        {r.status === 'booked'
+                          ? 'Offer accepted'
+                          : r.status === 'closed'
+                            ? 'Closed to offers'
+                            : 'Open for offers'}
+                      </span>
+                    </p>
+                    {r.description && <p className="md-em-desc">{r.description}</p>}
+                    <p className="md-em-meta">
+                      <span>
+                        <CarIcon size={14} />
+                        <span>{`${r.make} ${r.model} · ${r.registration}`}</span>
+                      </span>
+                      {r.area && (
+                        <span>
+                          <MapPinIcon size={14} />
+                          <span>{r.area}</span>
+                        </span>
+                      )}
+                      <span>
+                        <CalendarBlankIcon size={14} />
+                        <span>{ago(r.created_at)}</span>
+                      </span>
+                    </p>
+                  </div>
+                  <div className="md-em-side">
+                    <div className="md-em-quotes">
+                      <strong>{r.quotes.length}</strong>
+                      <small>{r.quotes.length === 1 ? 'offer' : 'offers'}</small>
+                    </div>
+                    {r.status === 'open' && (
+                      <button className="md-ghost md-small" onClick={() => close(r)}>
+                        Close request
+                      </button>
+                    )}
+                    <button
+                      className="md-primary md-small"
+                      aria-expanded={open_}
+                      onClick={() => toggle(r.id)}
+                    >
+                      {open_ ? 'Hide details' : 'View details'}
+                      {open_ ? <CaretUpIcon size={14} /> : <ArrowRightIcon size={14} />}
+                    </button>
+                  </div>
+                </div>
+                {open_ && (
+                  <div className="md-em-detail">
+                    <RequestFacts r={r} />
+                    <Photos urls={r.photos} />
+                    <div className="md-em-detail-head">
+                      <div>
+                        <h3>Garage offers</h3>
+                        <p className="md-muted">
+                          {r.status === 'open'
+                            ? 'Bidding is open. Compare offers before choosing a garage.'
+                            : r.status === 'booked'
+                              ? 'Bidding closed when you accepted an offer.'
+                              : 'Closed to new offers. You can still accept one you received.'}
+                        </p>
+                      </div>
+                    </div>
+                    {r.quotes.length ? (
+                      <ul className="md-em-offers">
+                        {r.quotes.map((q, i) => (
+                          <li
+                            key={q.id}
+                            className={`md-em-offer${q.status === 'accepted' ? ' is-accepted' : ''}`}
+                          >
+                            <div className="md-em-offer-top">
+                              <div>
+                                <strong>{q.garage_name}</strong>
+                                <small>
+                                  <StarIcon size={12} weight="fill" />
+                                  {q.review_count ? ` ${q.rating} (${q.review_count})` : ' New'}
+                                </small>
+                                <small>
+                                  <ClockIcon size={12} />
+                                  <span>{` ${when(q.starts_at)} · `}</span>
+                                  <span>takes about</span>
+                                  <span>{` ${durationLabel(q.minutes)}`}</span>
+                                </small>
+                              </div>
+                              <span className="md-em-price">{euro(q.price_cents)}</span>
+                            </div>
+                            {q.notes && <p className="md-em-notes">{q.notes}</p>}
+                            <div className="md-em-offer-actions">
+                              {i === 0 && r.status !== 'booked' && (
+                                <span className="mk-pill">Soonest</span>
+                              )}
+                              {q.status === 'accepted' ? (
+                                <span className="md-em-accepted">
+                                  <CheckIcon size={15} /> Accepted offer
+                                </span>
+                              ) : (
+                                r.status !== 'booked' && (
+                                  <>
+                                    <button
+                                      className="md-ghost md-small"
+                                      onClick={() => view(q, r)}
+                                    >
+                                      View
+                                    </button>
+                                    <button
+                                      className="md-primary md-small"
+                                      onClick={() => confirmAccept(q, r)}
+                                    >
+                                      <CheckIcon size={15} /> Accept & book
+                                    </button>
+                                  </>
+                                )
+                              )}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="md-em-none">
+                        No offers yet. Nearby garages can respond to this request.
+                      </p>
+                    )}
+                    {r.status === 'booked' && (
+                      <a className="md-link" href="#bookings">
+                        See your booking
+                      </a>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       ) : (
-        <div className="dash-empty">
-          <p>
-            {tab === 'open'
-              ? 'No open requests. When your car needs help, post a request and nearby garages send offers.'
-              : tab === 'booked'
-                ? 'Offers you accept show up here.'
-                : 'Closed requests show up here.'}
+        <div className="md-card md-em-empty">
+          <span className="md-em-icon is-grey">
+            <WrenchIcon size={20} />
+          </span>
+          <strong>{q ? 'No matching requests' : 'Nothing here yet'}</strong>
+          <p className="md-muted">
+            {q
+              ? 'Try another status or search term.'
+              : tab === 'open'
+                ? 'No open requests. When your car needs help, post a request and nearby garages send offers.'
+                : tab === 'booked'
+                  ? 'Offers you accept show up here.'
+                  : 'Closed requests show up here.'}
           </p>
         </div>
       )}
@@ -640,7 +764,7 @@ export function DriverMarketplace({ data, user, open, reload }) {
           }}
         />
       )}
-    </>
+    </div>
   );
 }
 

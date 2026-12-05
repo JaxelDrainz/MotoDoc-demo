@@ -3517,6 +3517,26 @@ export const fiStrings = {
     'Selaa luotettuja korjaamoita läheltäsi. Varaa huolto tai liity jäseneksi.',
   Verified: 'Vahvistettu',
   '1 garage': '1 korjaamo',
+  'Emergency help': 'Hätäapu',
+  'Post an urgent repair request and compare offers from nearby garages.':
+    'Lähetä kiireellinen korjauspyyntö ja vertaile lähikorjaamoiden tarjouksia.',
+  'Offers received': 'Saadut tarjoukset',
+  'Track your requests and review garage offers.':
+    'Seuraa pyyntöjäsi ja vertaile korjaamoiden tarjouksia.',
+  'Request status': 'Pyynnön tila',
+  'Offer accepted': 'Tarjous hyväksytty',
+  'Closed to offers': 'Suljettu tarjouksilta',
+  'Open for offers': 'Avoinna tarjouksille',
+  offer: 'tarjous',
+  offers: 'tarjousta',
+  'Garage offers': 'Korjaamoiden tarjoukset',
+  'Bidding closed when you accepted an offer.':
+    'Tarjouskilpailu päättyi, kun hyväksyit tarjouksen.',
+  'takes about': 'kestää noin',
+  'Accepted offer': 'Hyväksytty tarjous',
+  'No offers yet. Nearby garages can respond to this request.':
+    'Ei vielä tarjouksia. Lähikorjaamot voivat vastata tähän pyyntöön.',
+  'Nothing here yet': 'Täällä ei ole vielä mitään',
 };
 
 export const fiGlossary = [
