@@ -177,6 +177,9 @@ Jos haluat kopion tiedoistasi tai tilisi poistettavaksi, katso [tietosuojaselost
 export const fiStrings = {
   'Plan service': 'Suunnittele huolto',
   'in {x} days': '{x} päivän päästä',
+  'Posted {x} min ago': 'Lähetetty {x} min sitten',
+  'Posted {x} h ago': 'Lähetetty {x} h sitten',
+  'Posted {x} d ago': 'Lähetetty {x} pv sitten',
   'You keep ({x}%)': 'Sinulle jää ({x} %)',
   '{x} booking requests': '{x} varauspyyntöä',
   '{x} cars': '{x} autoa',
@@ -3596,6 +3599,12 @@ export const fiStrings = {
   'Asked for a refund of': 'Pyysi hyvitystä',
   'won’t renew': 'ei uusiudu',
   'Services offered': 'Tarjotut palvelut',
+  'Review urgent requests from drivers and send your best quote. If they accept, it’s booked straight away.':
+    'Katso kuljettajien kiireelliset pyynnöt ja lähetä paras tarjouksesi. Jos he hyväksyvät, aika varataan heti.',
+  'Quotes waiting': 'Odottavat tarjoukset',
+  'Quotes won': 'Voitetut tarjoukset',
+  'Open requests': 'Avoimet pyynnöt',
+  'Your quote': 'Tarjouksesi',
 };
 
 export const fiGlossary = [

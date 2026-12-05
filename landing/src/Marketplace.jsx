@@ -13,6 +13,7 @@ import {
   MagnifyingGlassIcon,
   WrenchIcon,
   MapPinIcon,
+  UserIcon,
   PlusIcon,
   StarIcon,
   TrashIcon,
@@ -770,7 +771,8 @@ export function DriverMarketplace({ data, user, open, reload }) {
 
 export function GarageMarketplace({ open, data }) {
   const [rows, setRows] = useState(null),
-    [tab, setTab] = useState('to_quote');
+    [tab, setTab] = useState('to_quote'),
+    [query, setQuery] = useState('');
   const load = useCallback(
     () =>
       api('/market/garage')
@@ -846,87 +848,173 @@ export function GarageMarketplace({ open, data }) {
     ['won', 'Won'],
     ['lost', 'Not selected'],
   ];
-  const list = rows.filter((r) => r.tab === tab);
+  const q = query.trim().toLowerCase();
+  const list = rows.filter(
+    (r) =>
+      r.tab === tab &&
+      (!q ||
+        `${r.service} ${r.description} ${r.make} ${r.model} ${r.registration} ${r.area} ${r.driver_name}`
+          .toLowerCase()
+          .includes(q)),
+  );
+  const count = (key) => rows.filter((r) => r.tab === key).length;
   return (
-    <>
-      <p className="dash-help">
-        Drivers near you ask for help here. Send one quote with your price and a time you can offer;
-        if they accept, it’s booked straight away.
-      </p>
-      <div className="mk-tabs md-scroll-x" role="tablist">
-        {tabs.map(([key, label]) => {
-          const count = rows.filter((r) => r.tab === key).length;
-          return (
-            <button
-              key={key}
-              role="tab"
-              aria-selected={tab === key}
-              className={tab === key ? 'active' : ''}
-              onClick={() => setTab(key)}
-            >
-              {label}
-              {count > 0 && <span className="mk-count">{count}</span>}
-            </button>
-          );
-        })}
-      </div>
-      {list.length ? (
-        <div className="mk-list">
-          {list.map((r) => (
-            <article className="dash-tile mk-request" key={r.id}>
-              <header>
-                <div>
-                  <h3>{r.service}</h3>
-                  <small>{ago(r.created_at)}</small>
-                </div>
-                <div className="mk-pills">
-                  <span className={`mk-pill urgency-${r.urgency}`}>{urgencyName(r.urgency)}</span>
-                  {r.kind === 'custom' && <span className="mk-pill">Custom request</span>}
-                  <span className="mk-pill strong">
-                    {r.tab === 'won'
-                      ? 'Won'
-                      : r.tab === 'lost'
-                        ? 'Not selected'
-                        : `${plural(r.quote_count, 'quote', 'quotes')} so far`}
-                  </span>
-                </div>
-              </header>
-              <RequestFacts r={r} customer />
-              <p className="mk-description">{r.description}</p>
-              <Photos urls={r.photos} />
-              {r.my_quote ? (
-                <p className="mk-your-quote">
-                  {`Your quote: ${euro(r.my_quote.price_cents)} · ${when(r.my_quote.starts_at)} · ${durationLabel(r.my_quote.minutes)}`}
-                </p>
-              ) : null}
-              <div className="mk-buttons">
-                {r.tab === 'to_quote' && (
-                  <button className="button button-small" onClick={() => quote(r)}>
-                    Send quote
-                  </button>
-                )}
-                {r.tab === 'won' && (
-                  <a className="button button-small" href="#bookings">
-                    Open booking
-                  </a>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div className="dash-empty">
+    <div className="md-em">
+      <section className="md-card md-em-head">
+        <div>
+          <span className="md-eyebrow md-dot">Get help fast</span>
+          <h1>Emergency help</h1>
           <p>
-            {tab === 'to_quote'
-              ? 'No requests waiting. We’ll tell you when a driver near you asks for help.'
-              : tab === 'sent'
-                ? 'Quotes you send show up here until the driver decides.'
-                : tab === 'won'
-                  ? 'Quotes drivers accept show up here.'
-                  : 'Quotes that weren’t chosen show up here.'}
+            Review urgent requests from drivers and send your best quote. If they accept, it’s
+            booked straight away.
+          </p>
+        </div>
+      </section>
+      <section className="md-card md-em-metrics">
+        {[
+          [FileTextIcon, 'Available requests', count('to_quote')],
+          [ClockIcon, 'Quotes waiting', count('sent')],
+          [ChatCircleIcon, 'Quotes won', count('won')],
+        ].map(([Icon, label, value]) => (
+          <div key={label}>
+            <span className="md-em-micon">
+              <Icon size={20} />
+            </span>
+            <div>
+              <strong>{value}</strong>
+              <small>{label}</small>
+            </div>
+          </div>
+        ))}
+      </section>
+      <section className="md-card md-em-bar">
+        <div>
+          <h2>Open requests</h2>
+          <p className="md-muted">Find nearby drivers who need help.</p>
+        </div>
+        <div className="md-em-tools">
+          <label className="md-search">
+            <MagnifyingGlassIcon size={16} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search requests"
+              aria-label="Search requests"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <div className="md-seg" role="tablist" aria-label="Request status">
+            {tabs.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                className={tab === key ? 'active' : ''}
+                onClick={() => setTab(key)}
+              >
+                {label}
+                {count(key) > 0 && <span className="md-em-count">{count(key)}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      {list.length ? (
+        <ul className="md-em-list">
+          {list.map((r) => (
+            <li key={r.id} className="md-card md-em-item">
+              <div className="md-em-row">
+                <span className="md-em-icon">
+                  <WrenchIcon size={20} />
+                </span>
+                <div className="md-em-body">
+                  <p className="md-em-title">
+                    <strong>{r.service}</strong>
+                    <span className={`mk-pill urgency-${r.urgency}`}>{urgencyName(r.urgency)}</span>
+                    {r.kind === 'custom' && <span className="mk-pill">Custom request</span>}
+                    <span
+                      className={`md-em-state is-${r.tab === 'won' ? 'booked' : r.tab === 'lost' ? 'closed' : 'open'}`}
+                    >
+                      {r.tab === 'won'
+                        ? 'Won'
+                        : r.tab === 'lost'
+                          ? 'Not selected'
+                          : r.tab === 'sent'
+                            ? 'Quote sent'
+                            : 'Open for offers'}
+                    </span>
+                  </p>
+                  {r.description && <p className="md-em-desc">{r.description}</p>}
+                  <p className="md-em-meta">
+                    {r.driver_name && (
+                      <span>
+                        <UserIcon size={14} />
+                        <span>{r.driver_name}</span>
+                      </span>
+                    )}
+                    <span>
+                      <CarIcon size={14} />
+                      <span>{`${r.make} ${r.model} · ${r.registration}`}</span>
+                    </span>
+                    {r.area && (
+                      <span>
+                        <MapPinIcon size={14} />
+                        <span>{r.area}</span>
+                      </span>
+                    )}
+                    <span>
+                      <CalendarBlankIcon size={14} />
+                      <span>{ago(r.created_at)}</span>
+                    </span>
+                  </p>
+                  <Photos urls={r.photos} />
+                  {r.my_quote && (
+                    <p className="md-em-mine">
+                      <span>Your quote</span> <strong>{euro(r.my_quote.price_cents)}</strong>
+                      {' · '}
+                      <span>{when(r.my_quote.starts_at)}</span>
+                      {' · '}
+                      <span>{durationLabel(r.my_quote.minutes)}</span>
+                    </p>
+                  )}
+                </div>
+                <div className="md-em-side">
+                  <div className="md-em-quotes">
+                    <strong>{r.quote_count}</strong>
+                    <small>{r.quote_count === 1 ? 'offer' : 'offers'}</small>
+                  </div>
+                  {r.tab === 'to_quote' && (
+                    <button className="md-primary md-small" onClick={() => quote(r)}>
+                      Send quote <ArrowRightIcon size={14} />
+                    </button>
+                  )}
+                  {r.tab === 'won' && (
+                    <a className="md-primary md-small" href="#bookings">
+                      Open booking <ArrowRightIcon size={14} />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="md-card md-svc-empty">
+          <WrenchIcon size={40} />
+          <p>
+            {q
+              ? 'No matching requests'
+              : tab === 'to_quote'
+                ? 'No requests waiting. We’ll tell you when a driver near you asks for help.'
+                : tab === 'sent'
+                  ? 'Quotes you send show up here until the driver decides.'
+                  : tab === 'won'
+                    ? 'Quotes drivers accept show up here.'
+                    : 'Quotes that weren’t chosen show up here.'}
           </p>
         </div>
       )}
-    </>
+    </div>
   );
 }

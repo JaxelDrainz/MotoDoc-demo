@@ -1678,7 +1678,7 @@ export function Dashboard() {
           </header>
         )}
         {!OWN_HEADER.includes(selected) &&
-          !(selected === 'marketplace' && !isGarage) &&
+          selected !== 'marketplace' &&
           !(selected === 'memberships' && isGarage) &&
           !(selected === 'customers' && data.customers?.length > 0) &&
           selected !== 'vehicles' && (

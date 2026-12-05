@@ -4903,3 +4903,11 @@ a:focus-visible {
 :root[data-theme='dark'] .md-prof-rates-head { border-color: #2a332b; }
 :root[data-theme='dark'] .md-prof-chips span { background: #1f2620; }
 @media (max-width: 639px) { .md-prof-avatar { width: 48px; height: 48px; font-size: 18px; } .md-prof-id strong { font-size: 16px; } }
+
+/* Emergency help (garage): the quote you sent */
+.md-em-mine { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: #e8f6ee; font-size: 13px; color: #14532d; }
+.md-em-mine strong { color: #1a9e51; }
+:root[data-theme='dark'] .md-em-mine { background: #132f1d; color: #bbf7d0; }
+.md-em-tools .md-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.md-em-tools .md-seg::-webkit-scrollbar { display: none; }
+.md-em-tools .md-seg button { flex-shrink: 0; }
