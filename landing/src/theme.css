@@ -4285,3 +4285,102 @@ a:focus-visible {
   background: #3a2a0d;
   color: #fcd34d;
 }
+
+/* ===== Jobs board (garage), like the reference app ===== */
+.md-jobs {
+  max-width: 1024px;
+}
+.md-jobs-group {
+  margin-bottom: 24px;
+}
+.md-jobs-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  list-style: none;
+}
+.md-jobs-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 16px;
+  border-bottom: 1px solid #e7ebee;
+}
+.md-jobs-list li:last-child {
+  border-bottom: 0;
+}
+.md-jobs-main {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+.md-jobs-title {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.md-jobs-title strong {
+  color: var(--ink);
+}
+.md-jobs-main small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.md-jobs-bar {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  max-width: 320px;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: #e7ebee;
+}
+.md-jobs-bar span {
+  display: block;
+  height: 100%;
+  background: #1a9e51;
+}
+.md-jobs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.md-jobs-chat {
+  border: 1px solid #e7ebee;
+}
+.md-jobs-chat:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.md-jobs-danger {
+  color: var(--muted);
+}
+:root[data-theme='dark'] .md-jobs-list li,
+:root[data-theme='dark'] .md-jobs-chat {
+  border-color: #2a332b;
+}
+:root[data-theme='dark'] .md-jobs-bar {
+  background: #2a332b;
+}
+.md-jobs-list .dash-status {
+  flex: none;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #e8f6ee;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #1a9e51;
+}
+:root[data-theme='dark'] .md-jobs-list .dash-status {
+  background: #132f1d;
+  color: #4ade80;
+}

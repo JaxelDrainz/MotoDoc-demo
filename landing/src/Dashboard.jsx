@@ -46,6 +46,7 @@ import {
   ShieldCheckIcon,
   MagnifyingGlassIcon,
   MapPinIcon,
+  ClockIcon,
   CheckIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
@@ -226,6 +227,7 @@ const OWN_HEADER = [
   'inspections',
   'recommendations',
   'garages',
+  'jobs',
 ];
 const REMINDER_TYPES = [
   ['oil', 'Oil change'],
@@ -2390,40 +2392,124 @@ export function Dashboard() {
 
         {selected === 'jobs' &&
           (() => {
-            const groups = [
+            // Jobs, laid out like the reference app: four counts, then each stage as a card
+            // of job rows with a progress bar, the stage, chat and the next step.
+            const JOB_STAGES = [
               ['confirmed', 'Booked'],
               ['in_progress', 'Started'],
               ['finished', 'Finished'],
               ['ready', 'Ready for pickup'],
-            ].map(([state, label]) => [
+            ];
+            const groups = JOB_STAGES.map(([state, label]) => [
+              state,
               label,
               data.bookings
                 .filter((b) => b.state === state)
                 .sort((a, b) => (a.starts_at < b.starts_at ? -1 : 1)),
             ]);
-            const active = groups.slice(0, 3).reduce((n, [, list]) => n + list.length, 0);
+            const count = (state) => groups.find(([k]) => k === state)[2].length;
+            const active = count('confirmed') + count('in_progress') + count('finished');
             return (
-              <>
-                <div className="dash-stats">
+              <div className="md-jobs">
+                <header className="md-page-head">
+                  <div>
+                    <h1>Jobs</h1>
+                    <p>
+                      Every approved appointment as a live job. Update progress and message the
+                      customer.
+                    </p>
+                  </div>
+                </header>
+                <div className="md-gh-stats">
                   {[
-                    ['Active jobs', active],
-                    ...groups.map(([label, list]) => [label, list.length]),
-                  ].map(([label, value]) => (
-                    <article key={label}>
-                      <p>{label}</p>
+                    [WrenchIcon, 'Active jobs', active],
+                    [CheckCircleIcon, 'Finished', count('finished')],
+                    [CalendarBlankIcon, 'Booked', count('confirmed')],
+                    [CarIcon, 'Ready for pickup', count('ready')],
+                  ].map(([Icon, label, value]) => (
+                    <div key={label} className="md-card md-gh-stat">
+                      <span className="md-gh-stat-top">
+                        <span className="md-gh-aicon is-small">
+                          <Icon size={16} />
+                        </span>
+                        <span>{label}</span>
+                      </span>
                       <strong>{value}</strong>
-                    </article>
+                    </div>
                   ))}
                 </div>
-                {groups.some(([, list]) => list.length) ? (
+                {groups.some(([, , list]) => list.length) ? (
                   groups
-                    .filter(([, list]) => list.length)
-                    .map(([label, list]) => (
-                      <section key={label}>
-                        <h3 className="dash-subheading">{label}</h3>
-                        {rows(list)}
-                      </section>
-                    ))
+                    .filter(([, , list]) => list.length)
+                    .map(([state, label, list]) => {
+                      const pct =
+                        ((JOB_STAGES.findIndex(([k]) => k === state) + 1) / JOB_STAGES.length) *
+                        100;
+                      return (
+                        <section key={state} className="md-jobs-group">
+                          <h2 className="md-rem-label">{label}</h2>
+                          <ul className="md-card md-jobs-list">
+                            {list.map((b) => (
+                              <li key={b.id}>
+                                <div className="md-jobs-main">
+                                  <p className="md-jobs-title">
+                                    <strong>{b.service}</strong>
+                                    <span>{` · ${b.driver_name} — ${b.make} ${b.model} · ${b.registration}`}</span>
+                                  </p>
+                                  <small>
+                                    <ClockIcon size={12} />
+                                    <span>{time(b.starts_at)}</span>
+                                  </small>
+                                  <span className="md-jobs-bar">
+                                    <span style={{ width: `${pct}%` }} />
+                                  </span>
+                                </div>
+                                <JobStatus booking={b} isGarage={isGarage} />
+                                <div className="md-jobs-actions">
+                                  <button
+                                    type="button"
+                                    className="md-icon-button md-jobs-chat"
+                                    aria-label="Messages"
+                                    title={
+                                      b.chat_open
+                                        ? 'Messages'
+                                        : 'Chat closed 24 hours after the repair'
+                                    }
+                                    disabled={!b.chat_open}
+                                    onClick={() => messageBooking(b)}
+                                  >
+                                    <ChatCircleIcon size={17} />
+                                  </button>
+                                  {jobActions(b, {
+                                    isGarage,
+                                    open,
+                                    act,
+                                    quick: quickAction,
+                                    details: () => openDetails(b),
+                                    rebook: () => navigate('garages'),
+                                  }).map(([label, onClick, tone]) => (
+                                    <button
+                                      key={label}
+                                      type="button"
+                                      className={
+                                        tone === 'primary'
+                                          ? 'md-primary md-small'
+                                          : tone === 'danger'
+                                            ? 'md-link md-jobs-danger'
+                                            : 'md-ghost md-small'
+                                      }
+                                      onClick={onClick}
+                                    >
+                                      {label}
+                                    </button>
+                                  ))}
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      );
+                    })
                 ) : (
                   <Empty
                     icon={ListChecksIcon}
@@ -2433,7 +2519,7 @@ export function Dashboard() {
                     Approve a booking request to start one.
                   </Empty>
                 )}
-              </>
+              </div>
             );
           })()}
 

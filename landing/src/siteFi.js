@@ -3562,6 +3562,8 @@ export const fiStrings = {
   '1 overdue invoice': '1 erääntynyt lasku',
   '1 message': '1 viesti',
   '1 review': '1 arvostelu',
+  'Every approved appointment as a live job. Update progress and message the customer.':
+    'Jokainen hyväksytty aika on käynnissä oleva työ. Päivitä edistyminen ja viesti asiakkaalle.',
 };
 
 export const fiGlossary = [
