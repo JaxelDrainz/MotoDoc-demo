@@ -44,6 +44,8 @@ import {
   PencilSimpleIcon,
   TrashIcon,
   ShieldCheckIcon,
+  MagnifyingGlassIcon,
+  MapPinIcon,
   CheckIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
@@ -223,6 +225,7 @@ const OWN_HEADER = [
   'reminders',
   'inspections',
   'recommendations',
+  'garages',
 ];
 const REMINDER_TYPES = [
   ['oil', 'Oil change'],
@@ -2249,142 +2252,192 @@ export function Dashboard() {
           </>
         )}
 
-        {selected === 'garages' && (
-          <>
-            <label className="dash-search">
-              Search garages
-              <input
-                type="search"
-                placeholder="Garage name, city, or service"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </label>
-            <div
-              className="mk-tabs md-scroll-x dx-filters"
-              role="group"
-              aria-label="Filter garages"
-            >
-              <button
-                className={here?.point ? 'active' : ''}
-                aria-pressed={!!here?.point}
-                onClick={() => (here?.point ? setHere(null) : nearMe())}
-              >
-                {here?.busy ? 'Finding you…' : 'Near me'}
-              </button>
-              <button
-                className={garageFilter.open ? 'active' : ''}
-                aria-pressed={garageFilter.open}
-                onClick={() => setGarageFilter({ ...garageFilter, open: !garageFilter.open })}
-              >
-                Open now
-              </button>
-              {SPECIALIZATIONS.map(([key, label]) => (
-                <button
-                  key={key}
-                  className={garageFilter.spec === key ? 'active' : ''}
-                  aria-pressed={garageFilter.spec === key}
-                  onClick={() =>
-                    setGarageFilter({ ...garageFilter, spec: garageFilter.spec === key ? '' : key })
-                  }
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="dash-help">
-              {`${data.garages.filter(garageMatch).length} ${data.garages.filter(garageMatch).length === 1 ? 'garage' : 'garages'}${here?.point ? ' · Nearest first' : ''}`}
-            </p>
-            {here?.error && <p className="mk-note">{here.error}</p>}
-            {data.garages.filter(garageMatch).length ? (
-              <div className="dash-grid">
-                {data.garages
-                  .filter(garageMatch)
-                  .sort((a, b) => (here?.point ? (kmTo(a) ?? Infinity) - (kmTo(b) ?? Infinity) : 0))
-                  .map((g) => (
-                    <article className="dash-tile" key={g.id}>
-                      <StorefrontIcon size={29} />
-                      <h3>{g.name}</h3>
-                      {g.verification === 'verified' && (
-                        <span className="gt-pill open gt-verified">Verified by MotoDoc</span>
-                      )}
-                      {g.review_count > 0 && (
-                        <span className="dash-rating">
-                          <StarIcon size={13} weight="fill" />
-                          <b>{g.rating.toFixed(1)}</b> · {g.review_count} verified{' '}
-                          {g.review_count === 1 ? 'review' : 'reviews'}
-                        </span>
-                      )}
-                      <p>
-                        {g.address && g.city && g.address.includes(g.city)
-                          ? g.address
-                          : [g.address, g.city].filter(Boolean).join(', ')}
-                        {kmTo(g) != null && ` · ${distanceText(kmTo(g))}`}
-                      </p>
-                      <p>{g.description}</p>
-                      <div className="gt-garage-meta">
-                        <span className={`gt-pill ${g.open_now && g.online ? 'open' : ''}`}>
-                          {!g.online
-                            ? 'Not taking bookings'
-                            : g.open_now
-                              ? 'Open now'
-                              : 'Closed now'}
-                        </span>
-                        {g.hourly_rate && <span>{`€${g.hourly_rate}/h`}</span>}
-                        {g.member_rate && (
-                          <span className="gt-member-rate">{`Member €${g.member_rate}/h`}</span>
-                        )}
-                      </div>
-                      {g.specializations?.length > 0 && (
-                        <div className="dash-chips gt-specs">
-                          {[g.main_focus, ...g.specializations.filter((k) => k !== g.main_focus)]
-                            .filter(Boolean)
-                            .slice(0, 3)
-                            .map((k) => (
-                              <span key={k}>{specLabel(k)}</span>
-                            ))}
-                        </div>
-                      )}
-                      <div className="dash-chips">
-                        {(g.menu?.length ? g.menu : g.services.map((name) => ({ name }))).map(
-                          (s) => (
-                            <span key={s.name}>
-                              {s.id ? `${s.name} · ${priceText(s)}` : s.name}
-                            </span>
-                          ),
-                        )}
-                      </div>
-                      <div className="ex-buttons">
-                        <button className="button button-small" onClick={() => book(g)}>
-                          {data.vehicles.length ? 'Book a service' : 'Add a vehicle to book'}{' '}
-                          <ArrowRightIcon size={16} />
-                        </button>
-                        <button className="dash-text-button" onClick={() => showGarage(g)}>
-                          Details
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-              </div>
-            ) : (
-              <Empty
-                icon={StorefrontIcon}
-                title={search ? 'No matching garages' : 'No garages listed yet'}
-                action={
-                  search && (
-                    <button className="button button-small" onClick={() => setSearch('')}>
-                      Show all garages
+        {selected === 'garages' &&
+          (() => {
+            const found = data.garages
+              .filter(garageMatch)
+              .sort((a, b) => (here?.point ? (kmTo(a) ?? Infinity) - (kmTo(b) ?? Infinity) : 0));
+            const memberOf = (g) =>
+              data.memberships?.some((m) => m.status === 'active' && m.garage_id === g.id);
+            return (
+              <div className="md-find">
+                <header className="md-page-head">
+                  <div>
+                    <h1>Find a garage</h1>
+                    <p>Browse trusted garages near you. Book a service or become a member.</p>
+                  </div>
+                </header>
+                <div className="md-find-tools">
+                  <label className="md-search md-find-search">
+                    <MagnifyingGlassIcon size={16} aria-hidden="true" />
+                    <input
+                      type="search"
+                      placeholder="Garage name, city, or service"
+                      aria-label="Search garages"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
+                  </label>
+                </div>
+                <div className="md-chips md-scroll-x" role="group" aria-label="Filter garages">
+                  <button
+                    type="button"
+                    className={here?.point ? 'active' : ''}
+                    aria-pressed={!!here?.point}
+                    onClick={() => (here?.point ? setHere(null) : nearMe())}
+                  >
+                    <MapPinIcon size={14} /> {here?.busy ? 'Finding you…' : 'Near me'}
+                  </button>
+                  <button
+                    type="button"
+                    className={garageFilter.open ? 'active' : ''}
+                    aria-pressed={garageFilter.open}
+                    onClick={() => setGarageFilter({ ...garageFilter, open: !garageFilter.open })}
+                  >
+                    Open now
+                  </button>
+                  {SPECIALIZATIONS.map(([key, label]) => (
+                    <button
+                      type="button"
+                      key={key}
+                      className={garageFilter.spec === key ? 'active' : ''}
+                      aria-pressed={garageFilter.spec === key}
+                      onClick={() =>
+                        setGarageFilter({
+                          ...garageFilter,
+                          spec: garageFilter.spec === key ? '' : key,
+                        })
+                      }
+                    >
+                      {label}
                     </button>
-                  )
-                }
-              >
-                {search
-                  ? 'Try a different name or service.'
-                  : 'Garage owners can create an account and publish their profile in this local app.'}
-              </Empty>
-            )}
-          </>
-        )}
+                  ))}
+                </div>
+                <p className="md-muted md-find-count">
+                  {`${found.length} ${found.length === 1 ? 'garage' : 'garages'}${here?.point ? ' · Nearest first' : ''}`}
+                </p>
+                {here?.error && <p className="mk-note">{here.error}</p>}
+                {found.length ? (
+                  <ul className="md-find-grid">
+                    {found.map((g) => {
+                      const services = g.menu?.length
+                        ? g.menu
+                        : g.services.map((name) => ({ name }));
+                      return (
+                        <li key={g.id} className="md-card md-find-card">
+                          <button
+                            type="button"
+                            className="md-find-main"
+                            onClick={() => showGarage(g)}
+                          >
+                            <span className="md-find-top">
+                              <span className="md-find-name">
+                                <strong>{g.name}</strong>
+                                <small>
+                                  <MapPinIcon size={12} />
+                                  <span>
+                                    {g.address && g.city && g.address.includes(g.city)
+                                      ? g.address
+                                      : [g.address, g.city].filter(Boolean).join(', ')}
+                                  </span>
+                                  {kmTo(g) != null && <span>{` · ${distanceText(kmTo(g))}`}</span>}
+                                </small>
+                              </span>
+                              {memberOf(g) ? (
+                                <span className="md-find-badge">
+                                  <CheckCircleIcon size={12} /> Member
+                                </span>
+                              ) : (
+                                g.verification === 'verified' && (
+                                  <span className="md-find-badge is-soft">Verified</span>
+                                )
+                              )}
+                            </span>
+                            <span className="md-find-mid">
+                              <span className="md-find-stars">
+                                {[1, 2, 3, 4, 5].map((i) => (
+                                  <StarIcon
+                                    key={i}
+                                    size={14}
+                                    weight="fill"
+                                    className={
+                                      g.review_count > 0 && i <= Math.round(g.rating) ? 'on' : ''
+                                    }
+                                  />
+                                ))}
+                                <small>
+                                  {g.review_count > 0
+                                    ? `${g.rating.toFixed(1)} (${g.review_count})`
+                                    : 'No reviews yet'}
+                                </small>
+                              </span>
+                              <span
+                                className={`md-find-open ${g.open_now && g.online ? 'is-open' : ''}`}
+                              >
+                                {!g.online
+                                  ? 'Not taking bookings'
+                                  : g.open_now
+                                    ? 'Open now'
+                                    : 'Closed now'}
+                              </span>
+                            </span>
+                            {(g.hourly_rate || g.member_rate) && (
+                              <span className="md-find-rates">
+                                {g.hourly_rate && (
+                                  <span className="md-find-rate">
+                                    <span>Normal hourly</span>
+                                    <span>{` · €${g.hourly_rate}/h`}</span>
+                                  </span>
+                                )}
+                                {g.member_rate && (
+                                  <span className="md-find-member">
+                                    <span>Member hourly</span>
+                                    <span>{` €${g.member_rate}/h`}</span>
+                                  </span>
+                                )}
+                              </span>
+                            )}
+                            <span className="md-find-tags">
+                              {services.slice(0, 4).map((x) => (
+                                <span key={x.name}>{x.name}</span>
+                              ))}
+                              {services.length > 4 && (
+                                <small>{`+${services.length - 4} more`}</small>
+                              )}
+                            </span>
+                          </button>
+                          <div className="md-find-actions">
+                            <button className="md-primary md-small" onClick={() => book(g)}>
+                              {data.vehicles.length ? 'Book a service' : 'Add a vehicle to book'}
+                            </button>
+                            <button className="md-ghost md-small" onClick={() => showGarage(g)}>
+                              Details
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <Empty
+                    icon={StorefrontIcon}
+                    title={search ? 'No matching garages' : 'No garages listed yet'}
+                    action={
+                      search && (
+                        <button className="button button-small" onClick={() => setSearch('')}>
+                          Show all garages
+                        </button>
+                      )
+                    }
+                  >
+                    {search
+                      ? 'Try a different name or service.'
+                      : 'Garage owners can create an account and publish their profile in this local app.'}
+                  </Empty>
+                )}
+              </div>
+            );
+          })()}
 
         {selected === 'services' && <ServicesPanel open={open} canEdit={allowed('services')} />}
         {selected === 'team' && <TeamPanel open={open} user={user} />}

@@ -177,6 +177,9 @@ Jos haluat kopion tiedoistasi tai tilisi poistettavaksi, katso [tietosuojaselost
 export const fiStrings = {
   'Plan service': 'Suunnittele huolto',
   'in {x} days': '{x} päivän päästä',
+  '{x} garages · Nearest first': '{x} korjaamoa · lähimmät ensin',
+  '{x} garages': '{x} korjaamoa',
+  '+{x} more': '+{x} lisää',
   '{x} days late': '{x} päivää myöhässä',
   'in 1 days': 'huomenna',
   'Inspection in {x} days': 'Katsastus {x} päivän päästä',
@@ -3510,6 +3513,10 @@ export const fiStrings = {
   'Important dates': 'Tärkeät päivämäärät',
   'Not set': 'Ei asetettu',
   'Add date': 'Lisää päivämäärä',
+  'Browse trusted garages near you. Book a service or become a member.':
+    'Selaa luotettuja korjaamoita läheltäsi. Varaa huolto tai liity jäseneksi.',
+  Verified: 'Vahvistettu',
+  '1 garage': '1 korjaamo',
 };
 
 export const fiGlossary = [
