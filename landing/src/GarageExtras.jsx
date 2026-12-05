@@ -384,74 +384,103 @@ export function ReviewsPanel({ open }) {
       },
     });
   return (
-    <>
-      <div className="gx-rating">
+    <div className="md-rev">
+      <header className="md-page-head">
         <div>
+          <h1>Reviews</h1>
+          <p>What drivers say about your garage. Replies are public.</p>
+        </div>
+      </header>
+      <section className="md-card md-rev-summary">
+        <div className="md-rev-score">
           <strong>{data.average ?? '—'}</strong>
+          <span className="md-rev-stars" aria-hidden="true">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <StarIcon
+                key={n}
+                size={16}
+                weight={data.average && n <= Math.round(data.average) ? 'fill' : 'regular'}
+              />
+            ))}
+          </span>
           <small>{`${total} ${total === 1 ? 'review' : 'reviews'}`}</small>
         </div>
-        <ul>
+        <ul className="md-rev-bars">
           {data.breakdown.map(([stars, n]) => (
             <li key={stars}>
               <span>{`${stars} ★`}</span>
-              <div className="fd-bar">
+              <span className="md-an-bar">
                 <span style={{ width: total ? `${(n / total) * 100}%` : 0 }} />
-              </div>
+              </span>
               <small>{n}</small>
             </li>
           ))}
         </ul>
-      </div>
-      <div className="mk-tabs md-scroll-x" role="tablist">
+      </section>
+      <div className="md-chips" role="tablist">
         {[
           ['all', 'All', data.reviews.length],
           ['reply', 'Needs reply', needReply.length],
         ].map(([key, label, n]) => (
           <button
             key={key}
+            type="button"
             role="tab"
             aria-selected={filter === key}
             className={filter === key ? 'active' : ''}
             onClick={() => setFilter(key)}
           >
-            {label}
-            <span className="mk-count">{n}</span>
+            <span>{label}</span> <span>{`(${n})`}</span>
           </button>
         ))}
       </div>
       {list.length ? (
-        <div className="dash-list">
+        <ul className="md-rev-list">
           {list.map((r) => (
-            <article className="dash-row" key={r.booking_id}>
-              <div className="dash-row-body">
-                <div className="dash-row-title">
-                  <h3>
-                    <StarIcon size={15} weight="fill" className="gx-star" />
-                    {` ${r.rating}/5 · ${r.service}`}
-                  </h3>
-                  {r.hidden && <span className="mem-pill">Hidden by MotoDoc</span>}
+            <li className="md-card md-rev-item" key={r.booking_id}>
+              <div className="md-rev-head">
+                <span className="md-rev-avatar">{(r.driver_name || '?').charAt(0)}</span>
+                <div>
+                  <strong>{r.driver_name}</strong>
+                  <small>
+                    <span>{r.service}</span> · <span>{day(r.created_at)}</span>
+                  </small>
                 </div>
-                <p>{`${r.driver_name} · ${day(r.created_at)}`}</p>
-                {r.tags.length > 0 && <p>{r.tags.join(' · ')}</p>}
-                {r.comment && <p>{`“${r.comment}”`}</p>}
-                {r.reply && <p className="gx-reply">{`Your reply: ${r.reply}`}</p>}
+                <span className="md-rev-rating">
+                  <StarIcon size={14} weight="fill" /> <span>{`${r.rating}/5`}</span>
+                </span>
               </div>
-              {!r.reply && !r.hidden && (
-                <div className="ex-buttons">
-                  <button className="dash-text-button" onClick={() => reply(r)}>
-                    Reply publicly
-                  </button>
+              {r.hidden && <span className="md-svc-pill is-off">Hidden by MotoDoc</span>}
+              {r.tags.length > 0 && (
+                <div className="md-rev-tags">
+                  {r.tags.map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
                 </div>
               )}
-            </article>
+              {r.comment && <p className="md-rev-comment">{`“${r.comment}”`}</p>}
+              {r.reply ? (
+                <div className="md-rev-reply">
+                  <small>Your reply</small>
+                  <p>{r.reply}</p>
+                </div>
+              ) : (
+                !r.hidden && (
+                  <button type="button" className="md-ghost md-small" onClick={() => reply(r)}>
+                    <ChatCircleIcon size={14} /> Reply publicly
+                  </button>
+                )
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
-        <p className="dash-help">
-          {filter === 'reply' ? 'All reviews have a reply.' : 'No reviews yet.'}
-        </p>
+        <div className="md-card md-svc-empty">
+          <StarIcon size={40} />
+          <p>{filter === 'reply' ? 'All reviews have a reply.' : 'No reviews yet.'}</p>
+        </div>
       )}
-    </>
+    </div>
   );
 }
 

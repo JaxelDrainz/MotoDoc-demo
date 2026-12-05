@@ -3577,6 +3577,9 @@ export const fiStrings = {
     'Kutsu kanssasi työskentelevät ihmiset ja valitse tarkalleen, mitä kukin voi tehdä.',
   Invited: 'Kutsuttu',
   Paused: 'Tauolla',
+  'No services yet. Add your first one.': 'Ei vielä palveluita. Lisää ensimmäinen.',
+  'What drivers say about your garage. Replies are public.':
+    'Mitä kuljettajat sanovat korjaamostasi. Vastaukset ovat julkisia.',
 };
 
 export const fiGlossary = [

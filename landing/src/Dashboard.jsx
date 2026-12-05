@@ -230,6 +230,8 @@ const OWN_HEADER = [
   'jobs',
   'analytics',
   'team',
+  'services',
+  'reviews',
 ];
 const REMINDER_TYPES = [
   ['oil', 'Oil change'],

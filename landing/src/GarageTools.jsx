@@ -6,7 +6,9 @@ import {
   ClockIcon,
   CrownIcon,
   CurrencyEurIcon,
+  PencilSimpleIcon,
   PlusIcon,
+  TrashIcon,
   TrendUpIcon,
   UserCheckIcon,
   UsersIcon,
@@ -413,55 +415,80 @@ export function ServicesPanel({ open, canEdit }) {
       },
     });
   return (
-    <>
-      <div className="dash-section-heading">
-        <h2>My services</h2>
+    <div className="md-svc">
+      <header className="md-page-head">
+        <div>
+          <h1>My services</h1>
+          <p>
+            The services drivers can book from you. Prices are ranges — the final cost is confirmed
+            after inspection.
+          </p>
+        </div>
         {canEdit && (
-          <button className="button button-small" onClick={() => edit(null)}>
-            Add service <PlusIcon size={16} />
+          <button type="button" className="md-primary" onClick={() => edit(null)}>
+            <PlusIcon size={16} /> Add service
           </button>
         )}
-      </div>
-      <p className="dash-help">
-        The services drivers can book from you. Prices are ranges — the final cost is confirmed
-        after inspection.
-      </p>
+      </header>
       {items === null ? (
         <Loading label="Loading…" />
       ) : (
-        <div className="dash-list">
-          {items.map((s) => (
-            <article className="dash-row gt-service" key={s.id}>
-              <div className="dash-row-body">
-                <div className="dash-row-title">
-                  <h3>{s.name}</h3>
-                  <span className={`dash-status kind-${s.active ? 'confirmed' : 'cancelled'}`}>
-                    {s.active ? 'Bookable' : 'Hidden'}
-                  </span>
+        <div className="md-card md-svc-list">
+          {items.length === 0 ? (
+            <div className="md-svc-empty">
+              <WrenchIcon size={40} />
+              <p>No services yet. Add your first one.</p>
+            </div>
+          ) : (
+            items.map((s) => (
+              <div className="md-svc-row" key={s.id}>
+                <span className="md-gh-aicon is-small">
+                  <WrenchIcon size={16} />
+                </span>
+                <div className="md-svc-main">
+                  <p>
+                    <strong>{s.name}</strong>
+                    <span className={`md-svc-pill${s.active ? '' : ' is-off'}`}>
+                      {s.active ? 'Bookable' : 'Hidden'}
+                    </span>
+                  </p>
+                  {s.description && <small>{s.description}</small>}
                 </div>
-                {s.description && <p>{s.description}</p>}
-                <p>
-                  {priceText(s)} · {durationText(s)}
-                </p>
+                <span className="md-svc-price">
+                  <CurrencyEurIcon size={12} /> <span>{priceText(s)}</span>
+                </span>
+                <span className="md-svc-time">
+                  <ClockIcon size={12} /> <span>{durationText(s)}</span>
+                </span>
+                {canEdit && (
+                  <div className="md-svc-actions">
+                    <button type="button" className="md-ghost md-small" onClick={() => toggle(s)}>
+                      {s.active ? 'Hide' : 'Show'}
+                    </button>
+                    <button
+                      type="button"
+                      className="md-icon-button"
+                      aria-label="Edit"
+                      onClick={() => edit(s)}
+                    >
+                      <PencilSimpleIcon size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="md-icon-button danger"
+                      aria-label="Delete"
+                      onClick={() => remove(s)}
+                    >
+                      <TrashIcon size={14} />
+                    </button>
+                  </div>
+                )}
               </div>
-              {canEdit && (
-                <div className="dash-row-actions">
-                  <button className="dash-text-button" onClick={() => edit(s)}>
-                    Edit
-                  </button>
-                  <button className="dash-text-button" onClick={() => toggle(s)}>
-                    {s.active ? 'Hide' : 'Show'}
-                  </button>
-                  <button className="dash-text-button muted" onClick={() => remove(s)}>
-                    Delete
-                  </button>
-                </div>
-              )}
-            </article>
-          ))}
+            ))
+          )}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
