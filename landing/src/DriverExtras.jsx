@@ -4,12 +4,17 @@ import {
   CalendarBlankIcon,
   ChatCircleIcon,
   CheckIcon,
+  ClockIcon,
+  CopyIcon,
   GiftIcon,
   EnvelopeSimpleIcon,
   MapPinIcon,
   PaperPlaneRightIcon,
   PhoneIcon,
+  PlusIcon,
+  ShieldCheckIcon,
   StarIcon,
+  UserIcon,
   WrenchIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
@@ -270,22 +275,40 @@ export function GarageSheet({ garage: g, member = false }) {
 }
 
 export function MyMechanic({ data, book, chat, navigate, showGarage }) {
+  const [copied, setCopied] = useState('');
   const live = data.memberships.filter((m) => m.status === 'active');
   const lastBooking = [...data.bookings].sort((a, b) => (a.starts_at < b.starts_at ? 1 : -1))[0];
   const garageId = live[0]?.garage_id || lastBooking?.garage_id;
   const g = data.garages.find((x) => x.id === garageId);
+  const membership = g && live.find((m) => m.garage_id === g.id);
+  const head = (
+    <header className="md-page-head">
+      <div>
+        <span className="md-eyebrow">Your trusted car care partner</span>
+        <h1>My mechanic</h1>
+        <p>Chat with your mechanic, book your next visit and see the benefits you get.</p>
+      </div>
+      {!membership && (
+        <button className="md-primary" onClick={() => navigate('memberships')}>
+          <PlusIcon size={16} weight="bold" /> Become a member
+        </button>
+      )}
+    </header>
+  );
   if (!g)
     return (
-      <div className="dash-empty">
-        <WrenchIcon size={30} />
-        <h2>Your own mechanic, one tap away</h2>
-        <p>Book a garage once, or join a garage membership, and your mechanic appears here.</p>
-        <button className="button button-small" onClick={() => navigate('garages')}>
-          Find a garage
-        </button>
-      </div>
+      <>
+        {head}
+        <div className="dash-empty">
+          <WrenchIcon size={30} />
+          <h2>Your own mechanic, one tap away</h2>
+          <p>Book a garage once, or join a garage membership, and your mechanic appears here.</p>
+          <button className="button button-small" onClick={() => navigate('garages')}>
+            Find a garage
+          </button>
+        </div>
+      </>
     );
-  const membership = live.find((m) => m.garage_id === g.id);
   const cars = data.vehicles.filter((v) =>
     membership
       ? membership.vehicles.some((x) => x.id === v.id)
@@ -294,65 +317,231 @@ export function MyMechanic({ data, book, chat, navigate, showGarage }) {
   const chatWith = data.bookings
     .filter((b) => b.garage_id === g.id && b.chat_open)
     .sort((a, b) => (a.starts_at < b.starts_at ? 1 : -1))[0];
+  const address =
+    g.address && g.city && g.address.includes(g.city)
+      ? g.address
+      : [g.address, g.city].filter(Boolean).join(', ');
+  const copy = (key, value) => {
+    navigator.clipboard?.writeText(value).then(
+      () => {
+        setCopied(key);
+        setTimeout(() => setCopied(''), 1500);
+      },
+      () => {},
+    );
+  };
+  const today = WEEKDAYS[(new Date().getDay() + 6) % 7]?.[0];
+  const perks =
+    membership && membership.plan_kind !== 'basic'
+      ? (membership.benefits || '').split('\n').filter(Boolean)
+      : [];
+  const price = (s) =>
+    s.price_min_cents != null
+      ? s.price_max_cents != null && s.price_max_cents !== s.price_min_cents
+        ? `€${s.price_min_cents / 100}–${s.price_max_cents / 100}`
+        : `€${s.price_min_cents / 100}`
+      : 'Quote';
   return (
-    <>
-      <article className="dash-tile dx-mechanic">
-        <span className="eyebrow">{membership ? 'YOUR GARAGE · MEMBER' : 'Your garage'}</span>
-        <h2>{g.mechanic_name ? `${g.mechanic_name} at ${g.name}` : g.name}</h2>
-        <p>
-          {cars.length
-            ? `Looks after your ${cars.map((v) => `${v.make} ${v.model}`).join(' and ')}`
-            : g.city}
-        </p>
-        <div className="ex-buttons">
-          {chatWith && (
-            <button className="dash-secondary" onClick={() => chat(chatWith)}>
-              <ChatCircleIcon size={16} /> Chat
-            </button>
-          )}
-          <button className="button button-small" onClick={() => book(g)}>
-            <CalendarBlankIcon size={16} /> Book service
-          </button>
-          <button className="dash-text-button" onClick={() => showGarage(g)}>
-            Garage details
-          </button>
-        </div>
-      </article>
-      {membership && (
-        <>
-          <div className="dash-section-heading">
-            <h2>Your benefits</h2>
-            <Status>{membership.state}</Status>
-          </div>
-          <ul className="mem-benefits dash-tile">
-            {[...BASIC_BENEFITS, ...(membership.plan_kind === 'basic' ? [] : FULL_EXTRAS)].map(
-              (b) => (
-                <li key={b}>
-                  <CheckIcon size={15} weight="bold" />
-                  <span>{b}</span>
-                </li>
-              ),
+    <div className="md-mech">
+      {head}
+      <section className="md-card md-mech-hero">
+        <div className="md-mech-top">
+          <span className="md-mech-avatar">
+            <UserIcon size={30} />
+          </span>
+          <div className="md-mech-who">
+            <h2>{g.mechanic_name || g.name}</h2>
+            <p>
+              <span>{g.name}</span>
+              {g.online && g.open_now && <span className="md-mech-live">On site now</span>}
+            </p>
+            {cars.length > 0 && (
+              <p className="md-mech-cars">
+                <span>Looks after your cars: </span>
+                <strong>{cars.map((v) => `${v.make} ${v.model}`).join(', ')}</strong>
+              </p>
             )}
-            {membership.plan_kind !== 'basic' &&
-              membership.benefits
-                .split('\n')
-                .filter(Boolean)
-                .map((b) => (
-                  <li key={`perk-${b}`} className="mem-perk">
+          </div>
+          <div className="md-mech-actions">
+            {chatWith && (
+              <button className="md-primary" onClick={() => chat(chatWith)}>
+                <ChatCircleIcon size={17} /> Chat with your mechanic
+              </button>
+            )}
+            <button className="md-ghost" onClick={() => book(g)}>
+              <CalendarBlankIcon size={17} /> Book service
+            </button>
+          </div>
+        </div>
+        <ul className="md-mech-contact">
+          {g.phone && (
+            <li>
+              <PhoneIcon size={18} />
+              <div>
+                <small>Call</small>
+                <a href={`tel:${g.phone.replace(/\s/g, '')}`}>{g.phone}</a>
+              </div>
+              <button
+                type="button"
+                className="md-copy"
+                aria-label="Copy phone number"
+                onClick={() => copy('phone', g.phone)}
+              >
+                {copied === 'phone' ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
+              </button>
+            </li>
+          )}
+          {g.email && (
+            <li>
+              <EnvelopeSimpleIcon size={18} />
+              <div>
+                <small>Email</small>
+                <a href={`mailto:${g.email}`}>{g.email}</a>
+              </div>
+              <button
+                type="button"
+                className="md-copy"
+                aria-label="Copy email"
+                onClick={() => copy('email', g.email)}
+              >
+                {copied === 'email' ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
+              </button>
+            </li>
+          )}
+          <li>
+            <MapPinIcon size={18} />
+            <div>
+              <small>Garage</small>
+              <span>{address}</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+      <div className="md-mech-grid">
+        <section className="md-card md-mech-benefits">
+          <div className="md-card-head">
+            <h2>
+              <ShieldCheckIcon size={20} /> Your benefits
+            </h2>
+            {membership && <span className="md-mech-pill">Active</span>}
+          </div>
+          {membership ? (
+            <>
+              <p className="md-mech-plan">
+                <strong>{membership.plan_name}</strong>
+                {membership.renews_at && (
+                  <>
+                    <span> · </span>
+                    <span>{membership.auto_renew ? 'Renews' : 'Ends'}</span>
+                    <span> </span>
+                    <span>{day(membership.renews_at)}</span>
+                  </>
+                )}
+              </p>
+              <ul className="md-mech-tiles">
+                {[...BASIC_BENEFITS, ...(membership.plan_kind === 'basic' ? [] : FULL_EXTRAS)].map(
+                  (b) => (
+                    <li key={b}>
+                      <CheckIcon size={15} weight="bold" />
+                      <span>{b}</span>
+                    </li>
+                  ),
+                )}
+                {perks.map((b) => (
+                  <li key={`perk-${b}`} className="is-perk">
                     <GiftIcon size={15} />
                     <span>{b}</span>
                   </li>
                 ))}
-          </ul>
-        </>
+              </ul>
+              <div className="md-mech-foot">
+                {membership.price_cents > 0 && (
+                  <p>
+                    <strong>{euro(membership.price_cents)}</strong>
+                    <span> </span>
+                    <span>{membership.billing === 'yearly' ? '/ year' : '/ month'}</span>
+                  </p>
+                )}
+                <button className="md-link" onClick={() => navigate('memberships')}>
+                  Manage membership
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="md-mech-join">
+              <p>Members get lower hourly rates, priority booking and seasonal checks.</p>
+              <button className="md-primary" onClick={() => navigate('memberships')}>
+                See plans
+              </button>
+            </div>
+          )}
+        </section>
+        <section className="md-card md-mech-hours">
+          <div className="md-card-head">
+            <h2>
+              <ClockIcon size={20} /> Garage opening hours
+            </h2>
+          </div>
+          {g.hours ? (
+            <ul>
+              {WEEKDAYS.map(([key, label]) => (
+                <li key={key} className={key === today ? 'is-today' : ''}>
+                  <span>{label}</span>
+                  <span>
+                    {g.hours[key]?.open ? `${g.hours[key].from}–${g.hours[key].to}` : 'Closed'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="md-muted">Ask the garage for its opening hours.</p>
+          )}
+        </section>
+      </div>
+      {(g.menu?.length > 0 || g.hourly_rate || g.member_rate) && (
+        <section className="md-card md-mech-services">
+          <div className="md-card-head">
+            <h2>
+              <WrenchIcon size={20} /> Available services
+            </h2>
+            <button className="md-link" onClick={() => showGarage(g)}>
+              Garage details
+            </button>
+          </div>
+          {(g.hourly_rate || g.member_rate) && (
+            <div className="md-mech-rates">
+              {g.hourly_rate && (
+                <span>
+                  <span>Standard hourly rate</span> <strong>{`€${g.hourly_rate}/h`}</strong>
+                </span>
+              )}
+              {g.member_rate && (
+                <span className="is-member">
+                  <span>Member hourly rate</span> <strong>{`€${g.member_rate}/h`}</strong>
+                </span>
+              )}
+            </div>
+          )}
+          {g.menu?.length > 0 && (
+            <ul className="md-mech-menu">
+              {g.menu.map((s) => (
+                <li key={s.id}>
+                  <div>
+                    <strong>{s.name}</strong>
+                    {s.minutes ? <small>{`${s.minutes} min`}</small> : null}
+                  </div>
+                  <span>{price(s)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="md-muted md-mech-note">
+            <span>Services and prices are provided by </span>
+            <span>{g.name}</span>
+          </p>
+        </section>
       )}
-      <div className="dash-section-heading">
-        <h2>Contact and hours</h2>
-      </div>
-      <div className="dash-tile">
-        <GarageSheet garage={g} member={!!membership} />
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -481,7 +670,11 @@ export function MessagesPanel({ bookings, messages, user, isGarage, send }) {
               <form className="md-compose" onSubmit={submit}>
                 <div className="md-quick" aria-label="Quick replies">
                   {replies.map((r) => (
-                    <button type="button" key={r} onClick={(e) => setDraft(e.currentTarget.textContent)}>
+                    <button
+                      type="button"
+                      key={r}
+                      onClick={(e) => setDraft(e.currentTarget.textContent)}
+                    >
                       {r}
                     </button>
                   ))}

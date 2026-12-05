@@ -2141,3 +2141,534 @@ a:focus-visible {
 :root[data-theme='dark'] .md-car-actions button:hover {
   background: #1f2620;
 }
+
+/* ===== My mechanic page, like the reference app =====
+   A hero card with the mechanic, chat and booking buttons and a contact row, then benefits
+   beside opening hours, then the garage's services and rates. */
+.md-mech {
+  max-width: 1100px;
+}
+.md-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a9e51;
+}
+.md-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid #e7ebee;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.md-ghost:hover {
+  background: #f6f7f9;
+}
+.md-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1a9e51;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.md-link:hover {
+  text-decoration: underline;
+}
+.md-muted {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.md-mech-hero {
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.md-mech-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
+  padding: 24px;
+}
+.md-mech-avatar {
+  display: grid;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 20px;
+  background: #e8f6ee;
+  color: #1a9e51;
+}
+.md-mech-who {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.md-mech-who h2 {
+  margin: 0;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  text-transform: none;
+  color: var(--ink);
+}
+.md-mech-who p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.md-mech-live,
+.md-mech-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e8f6ee;
+  color: #1a9e51;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.md-mech-cars {
+  display: block !important;
+}
+.md-mech-cars strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.md-mech-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.md-mech-contact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #e7ebee;
+  background: #f6f7f9;
+  list-style: none;
+}
+.md-mech-contact li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 24px;
+  color: #1a9e51;
+}
+.md-mech-contact li + li {
+  border-left: 1px solid #e7ebee;
+}
+.md-mech-contact div {
+  flex: 1;
+  min-width: 0;
+}
+.md-mech-contact small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.md-mech-contact a,
+.md-mech-contact span {
+  display: block;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.md-copy {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.md-copy:hover {
+  background: #e7ebee;
+  color: var(--ink);
+}
+.md-mech-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.md-mech-plan {
+  margin: 4px 20px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.md-mech-plan strong {
+  color: var(--ink);
+}
+.md-mech-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 20px;
+  padding: 0;
+  list-style: none;
+}
+.md-mech-tiles li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f6f7f9;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink);
+}
+.md-mech-tiles svg {
+  flex: none;
+  margin-top: 2px;
+  color: #1a9e51;
+}
+.md-mech-tiles .is-perk {
+  background: #e8f6ee;
+}
+.md-mech-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 20px 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e7ebee;
+}
+.md-mech-foot p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.md-mech-foot strong {
+  font-size: 18px;
+  color: var(--ink);
+}
+.md-mech-join {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 12px 20px 20px;
+}
+.md-mech-join p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.md-mech-hours ul {
+  margin: 8px 0 0;
+  padding: 0 20px 16px;
+  list-style: none;
+}
+.md-mech-hours li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #e7ebee;
+  font-size: 14px;
+  color: var(--ink);
+}
+.md-mech-hours li:last-child {
+  border-bottom: 0;
+}
+.md-mech-hours li span:last-child {
+  color: var(--muted);
+}
+.md-mech-hours li.is-today {
+  font-weight: 600;
+}
+.md-mech-hours li.is-today span:last-child {
+  color: #1a9e51;
+}
+.md-mech-hours > .md-muted {
+  padding: 8px 20px 20px;
+}
+.md-mech-services {
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+}
+.md-mech-rates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 20px 0;
+}
+.md-mech-rates > span {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #f6f7f9;
+  font-size: 13px;
+  color: var(--muted);
+}
+.md-mech-rates strong {
+  color: var(--ink);
+}
+.md-mech-rates .is-member {
+  background: #e8f6ee;
+}
+.md-mech-rates .is-member strong {
+  color: #1a9e51;
+}
+.md-mech-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 12px 20px 0;
+  padding: 0;
+  list-style: none;
+}
+.md-mech-menu li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e7ebee;
+}
+.md-mech-menu strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.md-mech-menu small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.md-mech-menu li > span {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.md-mech-note {
+  margin: 16px 20px 0;
+}
+@media (max-width: 900px) {
+  .md-mech-grid {
+    grid-template-columns: 1fr;
+  }
+  .md-mech-contact {
+    grid-template-columns: 1fr;
+  }
+  .md-mech-contact li + li {
+    border-left: 0;
+    border-top: 1px solid #e7ebee;
+  }
+}
+@media (max-width: 600px) {
+  .md-mech-tiles,
+  .md-mech-menu {
+    grid-template-columns: 1fr;
+  }
+  .md-mech-actions,
+  .md-mech-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+:root[data-theme='dark'] .md-ghost {
+  border-color: #2a332b;
+  background: #171d18;
+}
+:root[data-theme='dark'] .md-ghost:hover,
+:root[data-theme='dark'] .md-copy:hover {
+  background: #1f2620;
+}
+:root[data-theme='dark'] .md-mech-contact,
+:root[data-theme='dark'] .md-mech-tiles li,
+:root[data-theme='dark'] .md-mech-rates > span {
+  background: #1f2620;
+}
+:root[data-theme='dark'] .md-mech-avatar,
+:root[data-theme='dark'] .md-mech-live,
+:root[data-theme='dark'] .md-mech-pill,
+:root[data-theme='dark'] .md-mech-tiles .is-perk,
+:root[data-theme='dark'] .md-mech-rates .is-member {
+  background: #132f1d;
+}
+:root[data-theme='dark'] .md-mech-contact,
+:root[data-theme='dark'] .md-mech-contact li + li,
+:root[data-theme='dark'] .md-mech-foot,
+:root[data-theme='dark'] .md-mech-hours li,
+:root[data-theme='dark'] .md-mech-menu li {
+  border-color: #2a332b;
+}
+
+/* ===== Service history page, like the reference app =====
+   A header card with the record count, then one table of every record. */
+.md-hist-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 8px 0 24px;
+  padding: 24px;
+}
+.md-hist-head h1 {
+  margin: 0;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+.md-hist-head p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.md-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.md-dot::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1a9e51;
+  content: '';
+}
+.md-hist-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.md-hist-stat {
+  display: grid;
+  padding: 10px 18px;
+  border: 1px solid #cdeedb;
+  border-radius: 16px;
+  background: #e8f6ee;
+}
+.md-hist-stat.is-plain {
+  border-color: #e7ebee;
+  background: #f6f7f9;
+}
+.md-hist-stat strong {
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 22px;
+  line-height: 28px;
+  color: var(--ink);
+}
+.md-hist-stat span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.md-table-head .md-muted {
+  margin-top: 2px;
+}
+.md-select {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #e7ebee;
+  border-radius: 16px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+.md-hist-table {
+  min-width: 860px;
+}
+.md-hist-num {
+  color: var(--muted);
+}
+.md-hist-type {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e8f6ee;
+  color: #1a9e51;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.md-hist-work {
+  max-width: 320px;
+}
+.md-hist-table td small {
+  display: block;
+}
+.md-hist-nowrap {
+  white-space: nowrap;
+}
+.md-hist-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.md-hist-avatar {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f6ee;
+  color: #1a9e51;
+  font-size: 11px;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .md-hist-head {
+    padding: 20px;
+  }
+  .md-table-tools,
+  .md-table-tools .md-search,
+  .md-table-tools .md-search input,
+  .md-select {
+    width: 100%;
+  }
+}
+:root[data-theme='dark'] .md-hist-stat,
+:root[data-theme='dark'] .md-hist-type,
+:root[data-theme='dark'] .md-hist-avatar {
+  border-color: #1f4a2e;
+  background: #132f1d;
+}
+:root[data-theme='dark'] .md-hist-stat.is-plain {
+  border-color: #2a332b;
+  background: #1f2620;
+}
+:root[data-theme='dark'] .md-select {
+  border-color: #2a332b;
+  background: #171d18;
+}

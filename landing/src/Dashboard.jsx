@@ -1650,7 +1650,9 @@ export function Dashboard() {
             <h1>Today</h1>
           </header>
         )}
-        {!['overview', 'bookings', 'messages', 'invoices'].includes(selected) &&
+        {!['overview', 'bookings', 'messages', 'invoices', 'mechanic', 'history'].includes(
+          selected,
+        ) &&
           !(selected === 'vehicles' && !data.vehicles.find((v) => v.id === carDetail)) && (
             <header
               className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
@@ -2641,31 +2643,37 @@ export function Dashboard() {
             );
           })()}
 
-        {selected === 'history' && isGarage && allowed('records') && data.customers?.length > 0 && (
-          <div className="dash-section-heading">
-            <h2>Service records</h2>
-            <button
-              className="button button-small"
-              onClick={() =>
-                recordDialog(open, data.customers, data['garage/profile']?.services || [])
-              }
-            >
-              New record <PlusIcon size={16} />
-            </button>
-          </div>
+        {selected === 'history' && (
+          <HistoryPanel
+            records={data['service-history']}
+            isGarage={isGarage}
+            action={
+              isGarage &&
+              allowed('records') &&
+              data.customers?.length > 0 && (
+                <button
+                  className="md-primary"
+                  onClick={() =>
+                    recordDialog(open, data.customers, data['garage/profile']?.services || [])
+                  }
+                >
+                  <PlusIcon size={16} weight="bold" /> New record
+                </button>
+              )
+            }
+            empty={
+              <Empty
+                icon={ClockCounterClockwiseIcon}
+                title="Every service tells a story"
+                action={
+                  isGarage ? go('bookings', 'View bookings') : go('garages', 'Book a service')
+                }
+              >
+                When a garage completes a booking, its service record appears here automatically.
+              </Empty>
+            }
+          />
         )}
-        {selected === 'history' &&
-          (data['service-history'].length ? (
-            <HistoryPanel records={data['service-history']} isGarage={isGarage} />
-          ) : (
-            <Empty
-              icon={ClockCounterClockwiseIcon}
-              title="Every service tells a story"
-              action={isGarage ? go('bookings', 'View bookings') : go('garages', 'Book a service')}
-            >
-              When a garage completes a booking, its service record appears here automatically.
-            </Empty>
-          ))}
 
         {selected === 'customers' &&
           (data.customers.length ? (

@@ -3458,6 +3458,37 @@ export const fiStrings = {
   'Inspection {x} days late': 'Katsastus {x} päivää myöhässä',
   'Insurance today': 'Vakuutus tänään',
   'Vehicle tax today': 'Ajoneuvovero tänään',
+  'Your trusted car care partner': 'Luotettu autonhuoltokumppanisi',
+  'Chat with your mechanic, book your next visit and see the benefits you get.':
+    'Keskustele suoraan mekaanikkosi kanssa, varaa seuraava käynti ja katso sinulle kuuluvat edut.',
+  'Become a member': 'Liity jäseneksi',
+  'On site now': 'Paikalla nyt',
+  'Looks after your cars:': 'Huoltaa autojasi:',
+  'Chat with your mechanic': 'Keskustele mekaanikon kanssa',
+  'Copy phone number': 'Kopioi puhelinnumero',
+  'Copy email': 'Kopioi sähköposti',
+  '/ month': '/ kk',
+  '/ year': '/ vuosi',
+  'Manage membership': 'Hallitse jäsenyyttä',
+  'Members get lower hourly rates, priority booking and seasonal checks.':
+    'Jäsenet saavat edullisemman tuntihinnan, etusijan varauksiin ja kausitarkastukset.',
+  'Garage opening hours': 'Korjaamon aukioloajat',
+  'Ask the garage for its opening hours.': 'Kysy aukioloajat korjaamolta.',
+  'Available services': 'Saatavilla olevat palvelut',
+  'Standard hourly rate': 'Normaali tuntihinta',
+  'Member hourly rate': 'Jäsenen tuntihinta',
+  Quote: 'Tarjous',
+  'Services and prices are provided by': 'Palvelut ja hinnat tarjoaa',
+  '{x} min': '{x} min',
+  'Vehicle records': 'Ajoneuvotiedot',
+  'Every service your garage has recorded, in one place.':
+    'Kaikki korjaamosi kirjaamat huollot yhdessä paikassa.',
+  'A complete record of the services and repairs on your cars.':
+    'Täydellinen tallenne ajoneuvojesi huolloista ja korjauksista.',
+  'All records': 'Kaikki tietueet',
+  'What was done, when and by whom.': 'Mitä tehtiin, milloin ja kenen toimesta.',
+  'Filter by car': 'Suodata auton mukaan',
+  'Cost:': 'Hinta:',
 };
 
 export const fiGlossary = [
