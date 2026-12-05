@@ -179,6 +179,10 @@ export const fiStrings = {
   'in {x} days': '{x} päivän päästä',
   '{x} booking requests': '{x} varauspyyntöä',
   '{x} cars': '{x} autoa',
+  'All ({x})': 'Kaikki ({x})',
+  'Garage members ({x})': 'Korjaamon jäsenet ({x})',
+  'Non-members ({x})': 'Ei-jäsenet ({x})',
+  'New customers ({x})': 'Uudet asiakkaat ({x})',
   '{x} messages': '{x} viestiä',
   '{x} reviews': '{x} arvostelua',
   '{x} garages · Nearest first': '{x} korjaamoa · lähimmät ensin',
@@ -3564,6 +3568,7 @@ export const fiStrings = {
   '1 review': '1 arvostelu',
   'Every approved appointment as a live job. Update progress and message the customer.':
     'Jokainen hyväksytty aika on käynnissä oleva työ. Päivitä edistyminen ja viesti asiakkaalle.',
+  'total spent': 'käytetty yhteensä',
 };
 
 export const fiGlossary = [

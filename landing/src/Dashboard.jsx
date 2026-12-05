@@ -1671,6 +1671,7 @@ export function Dashboard() {
         )}
         {!OWN_HEADER.includes(selected) &&
           !(selected === 'marketplace' && !isGarage) &&
+          !(selected === 'customers' && data.customers?.length > 0) &&
           selected !== 'vehicles' && (
             <header
               className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}

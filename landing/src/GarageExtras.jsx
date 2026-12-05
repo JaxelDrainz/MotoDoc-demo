@@ -9,6 +9,10 @@ import {
   ChatCircleIcon,
   CheckCircleIcon,
   ClipboardTextIcon,
+  EnvelopeSimpleIcon,
+  MagnifyingGlassIcon,
+  PhoneIcon,
+  PlusIcon,
   ClockIcon,
   FileTextIcon,
   PencilSimpleIcon,
@@ -115,25 +119,27 @@ export function CustomersPanel({ customers, bookings, open, act, services, canRe
         .includes(query.trim().toLowerCase()),
     );
   return (
-    <>
-      <div className="dash-section-heading">
-        <p className="dash-help">MotoDoc users who have booked with you and your members.</p>
-        <a className="dash-secondary" href="#refer">
-          Invite customers
+    <div className="md-cust-page">
+      <header className="md-page-head">
+        <div>
+          <h1>Customers</h1>
+          <p>MotoDoc users who have booked with you and your members.</p>
+        </div>
+        <a className="md-primary" href="#refer">
+          <PlusIcon size={16} weight="bold" /> Invite customers
         </a>
-      </div>
-      <div className="ac-filters">
-        <label className="dash-search">
-          Search customers
-          <input
-            type="search"
-            placeholder="Name, email, phone, car or plate"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-      </div>
-      <div className="mk-tabs md-scroll-x" role="tablist">
+      </header>
+      <label className="md-search md-cust-search">
+        <MagnifyingGlassIcon size={16} aria-hidden="true" />
+        <input
+          type="search"
+          placeholder="Name, email, phone, car or plate"
+          aria-label="Search customers"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </label>
+      <div className="md-chips md-cust-chips" role="tablist" aria-label="Filter customers">
         {[
           ['all', 'All'],
           ['members', 'Garage members'],
@@ -142,46 +148,71 @@ export function CustomersPanel({ customers, bookings, open, act, services, canRe
         ].map(([key, label]) => (
           <button
             key={key}
+            type="button"
             role="tab"
             aria-selected={filter === key}
             className={filter === key ? 'active' : ''}
             onClick={() => setFilter(key)}
           >
-            {label}
-            <span className="mk-count">{counts[key]}</span>
+            <span>{label}</span> <span>{`(${counts[key]})`}</span>
           </button>
         ))}
       </div>
       {list.length ? (
-        <div className="dash-list">
+        <div className="md-cust-list">
           {list.map((c) => {
             const theirs = bookings
               .filter((b) => b.driver_id === c.id)
               .sort((a, b) => (a.starts_at < b.starts_at ? 1 : -1))
               .slice(0, 4);
             return (
-              <article className="dash-row gx-customer" key={c.id}>
-                <div className="dash-row-body">
-                  <div className="dash-row-title">
-                    <h3>{c.name}</h3>
-                    {c.member ? <span className="mem-pill">Member</span> : null}
-                    {isNew(c) && <span className="mem-pill">New</span>}
-                  </div>
-                  <p>{[c.email, c.phone].filter(Boolean).join(' · ')}</p>
-                  <p>
-                    {`${c.vehicles.map((v) => v.registration).join(', ') || 'No cars'} · ${euro(c.spent_cents || 0)} total spent`}
-                  </p>
-                </div>
-                <div className="ex-buttons">
-                  <button
-                    className="dash-text-button"
-                    onClick={() => setExpanded(expanded === c.id ? '' : c.id)}
-                  >
-                    {expanded === c.id ? 'Hide' : 'Details'}
-                  </button>
-                </div>
+              <article className="md-card md-cust" key={c.id}>
+                <button
+                  type="button"
+                  className="md-cust-main"
+                  aria-expanded={expanded === c.id}
+                  onClick={() => setExpanded(expanded === c.id ? '' : c.id)}
+                >
+                  <span className="md-cust-left">
+                    <span className="md-cust-name">
+                      <strong>{c.name}</strong>
+                      {c.vehicles.length > 0 && (
+                        <span className="md-cust-cars">
+                          {`— ${c.vehicles.map((v) => `${v.make} ${v.model}`).join(', ')}`}
+                        </span>
+                      )}
+                      {c.member ? <span className="md-cust-pill is-member">Member</span> : null}
+                      {isNew(c) && <span className="md-cust-pill">New</span>}
+                    </span>
+                    <span className="md-cust-contact">
+                      <span>
+                        <EnvelopeSimpleIcon size={13} />
+                        <span>{c.email}</span>
+                      </span>
+                      {c.phone && (
+                        <span>
+                          <PhoneIcon size={13} />
+                          <span>{c.phone}</span>
+                        </span>
+                      )}
+                      {(c.tags || '')
+                        .split(',')
+                        .map((t) => t.trim())
+                        .filter(Boolean)
+                        .map((t) => (
+                          <span key={t} className="md-cust-tag">
+                            {t}
+                          </span>
+                        ))}
+                    </span>
+                  </span>
+                  <span className="md-cust-spent">
+                    <strong>{euro(c.spent_cents || 0)}</strong>
+                    <small>total spent</small>
+                  </span>
+                </button>
                 {expanded === c.id && (
-                  <div className="ex-detail">
+                  <div className="ex-detail md-cust-detail">
                     <dl className="mk-summary">
                       <dt>Customer since</dt>
                       <dd>{day(c.first_booking)}</dd>
@@ -314,9 +345,9 @@ export function CustomersPanel({ customers, bookings, open, act, services, canRe
           })}
         </div>
       ) : (
-        <p className="dash-help">No customers match.</p>
+        <p className="md-card md-cust-none">No customers match.</p>
       )}
-    </>
+    </div>
   );
 }
 
