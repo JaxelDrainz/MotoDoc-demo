@@ -1,20 +1,27 @@
 import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  CalendarCheckIcon,
+  ArrowSquareOutIcon,
+  CaretDownIcon,
+  CaretUpIcon,
+  CarIcon,
+  CheckCircleIcon,
   CheckIcon,
   ClockIcon,
   CopyIcon,
   CrownIcon,
-  ReceiptIcon,
+  InfoIcon,
   ShieldCheckIcon,
   ThumbsUpIcon,
-  UmbrellaIcon,
+  WarningCircleIcon,
+  WarningIcon,
+  WrenchIcon,
+  XCircleIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
 import { Status } from './DashParts.jsx';
 import { toast } from './Toasts.jsx';
-import { COMING_SOON, FREE_LIMITS, PLAN_FEATURES, PRIORITY } from './extras.js';
+import { FREE_LIMITS, PLAN_FEATURES, PRIORITY } from './extras.js';
 import './extras-panels.css';
 
 import { loc } from './locale.js';
@@ -164,107 +171,188 @@ export function PlanPanel({ open }) {
   );
 }
 
+const PRIORITY_ICON = {
+  overdue: WarningCircleIcon,
+  due_soon: ClockIcon,
+  upcoming: InfoIcon,
+  on_track: CheckCircleIcon,
+};
+
+// Service recommendations, laid out like the reference app: pick a car, see a count per
+// priority, then one card per service that opens to show the details.
 export function RecommendationsPanel({ navigate }) {
   const [cars] = useLoad('/recommendations');
   const [pick, setPick] = useState('');
-  const [item, setItem] = useState(null);
-  if (!cars) return <p className="dash-help">Working out what your cars need…</p>;
+  const [openIds, setOpenIds] = useState([]);
+  const head = (
+    <header className="md-page-head">
+      <div>
+        <h1>Service recommendations</h1>
+        <p>What each of your cars needs next, based on its mileage, history and the season.</p>
+      </div>
+    </header>
+  );
+  if (!cars)
+    return (
+      <div className="md-recs">
+        {head}
+        <Loading label="Working out what your cars need…" />
+      </div>
+    );
   if (!cars.length)
     return (
-      <div className="dash-empty">
-        <p>Add your car to see what it needs and when.</p>
-        <button className="button button-small" onClick={() => navigate('vehicles')}>
-          Add your car
-        </button>
+      <div className="md-recs">
+        {head}
+        <div className="dash-empty">
+          <p>Add your car to see what it needs and when.</p>
+          <button className="button button-small" onClick={() => navigate('vehicles')}>
+            Add your car
+          </button>
+        </div>
       </div>
     );
   const car = cars.find((c) => c.vehicle.id === pick) || cars[0];
+  const order = PRIORITY.map(([k]) => k);
+  const items = [...car.items].sort(
+    (a, b) => order.indexOf(a.priority) - order.indexOf(b.priority),
+  );
+  const toggle = (id) =>
+    setOpenIds((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
   return (
-    <>
-      <p className="dash-help">
-        Based on your car’s mileage, condition, service history and the season. Estimates are
-        typical Finnish prices; your garage confirms the final price.
-      </p>
-      {cars.length > 1 && (
-        <div className="mem-chips md-scroll-x" role="tablist" aria-label="Your cars">
+    <div className="md-recs">
+      {head}
+      <section className="md-card md-recs-pick">
+        <label className="md-field-label" htmlFor="md-recs-car">
+          Select vehicle
+        </label>
+        <select
+          id="md-recs-car"
+          className="md-select md-recs-select"
+          value={car.vehicle.id}
+          onChange={(e) => {
+            setPick(e.target.value);
+            setOpenIds([]);
+          }}
+        >
           {cars.map((c) => (
-            <button
-              key={c.vehicle.id}
-              role="tab"
-              aria-selected={c.vehicle.id === car.vehicle.id}
-              className={c.vehicle.id === car.vehicle.id ? 'active' : ''}
-              onClick={() => setPick(c.vehicle.id)}
-            >
-              {`${c.vehicle.make} ${c.vehicle.model} · ${c.vehicle.registration}`}
-            </button>
+            <option key={c.vehicle.id} value={c.vehicle.id}>
+              {`${c.vehicle.make} ${c.vehicle.model} — ${c.vehicle.registration}`}
+            </option>
           ))}
-        </div>
-      )}
-      {PRIORITY.map(([key, label]) => {
-        const list = car.items.filter((i) => i.priority === key);
-        if (!list.length) return null;
-        return (
-          <section key={key}>
-            <div className="dash-section-heading">
-              <h2>{label}</h2>
+        </select>
+        <p className="md-muted">
+          {car.vehicle.mileage ? (
+            <span>{`${car.vehicle.mileage.toLocaleString(loc())} km`}</span>
+          ) : (
+            <span>Mileage unknown</span>
+          )}
+          <span> • </span>
+          <span>
+            Based on your car’s mileage, condition, service history and the season. Estimates are
+            typical Finnish prices; your garage confirms the final price.
+          </span>
+        </p>
+      </section>
+      <div className="md-recs-stats">
+        {PRIORITY.map(([key, label]) => {
+          const Icon = PRIORITY_ICON[key];
+          return (
+            <div key={key} className={`md-recs-stat is-${key}`}>
+              <span>
+                <Icon size={15} /> {label}
+              </span>
+              <strong>{car.items.filter((i) => i.priority === key).length}</strong>
             </div>
-            <div className="dash-list">
-              {list.map((i) => (
-                <article className="dash-row" key={i.id}>
-                  <div className="dash-row-body">
-                    <div className="dash-row-title">
-                      <h3>{i.title}</h3>
-                      <span className={`ex-priority ${i.priority}`}>{label}</span>
-                    </div>
-                    <p>{i.next_due}</p>
-                    <p>{`About ${euro(i.estimate[0])}–${euro(i.estimate[1])}`}</p>
-                  </div>
-                  <div className="ex-buttons">
-                    <button
-                      className="dash-text-button"
-                      onClick={() => setItem(item?.id === i.id ? null : i)}
-                    >
-                      {item?.id === i.id ? 'Hide' : 'Details'}
-                    </button>
-                  </div>
-                  {item?.id === i.id && (
-                    <div className="ex-detail">
-                      <dl className="mk-summary">
-                        <dt>Estimated cost</dt>
-                        <dd>{`${euro(i.estimate[0])}–${euro(i.estimate[1])}`}</dd>
-                        <dt>Last done</dt>
-                        <dd>
-                          {i.last_done
-                            ? `${dayText(i.last_done.date)} · ${i.last_done.mileage.toLocaleString(loc())} km`
-                            : 'Not on record'}
-                        </dd>
-                        <dt>Interval</dt>
-                        <dd>{i.interval}</dd>
-                        <dt>Next due</dt>
-                        <dd>{i.next_due}</dd>
-                        <dt>Why it matters</dt>
-                        <dd>{i.why}</dd>
-                        <dt>Tip</dt>
-                        <dd>{i.tip}</dd>
-                      </dl>
-                      <button className="button button-small" onClick={() => navigate('garages')}>
-                        Book this service
-                      </button>
-                    </div>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
-        );
-      })}
-    </>
+          );
+        })}
+      </div>
+      <ul className="md-recs-list">
+        {items.map((i) => {
+          const Icon = PRIORITY_ICON[i.priority] || CheckCircleIcon;
+          const label = PRIORITY.find(([k]) => k === i.priority)?.[1];
+          const shown = openIds.includes(i.id);
+          return (
+            <li key={i.id} className="md-card md-recs-item">
+              <button
+                type="button"
+                className="md-recs-row"
+                aria-expanded={shown}
+                onClick={() => toggle(i.id)}
+              >
+                <span className={`md-recs-icon is-${i.priority}`}>
+                  <Icon size={20} />
+                </span>
+                <span className="md-recs-text">
+                  <span className="md-recs-title">
+                    <strong>{i.title}</strong>
+                    <span className={`md-recs-pill is-${i.priority}`}>{label}</span>
+                  </span>
+                  <small>
+                    <span>{i.interval}</span>
+                    <span> • </span>
+                    <span>Next:</span> <span>{i.next_due}</span>
+                  </small>
+                </span>
+                <span className="md-recs-cost">
+                  <strong>{`${euro(i.estimate[0])}–${euro(i.estimate[1])}`}</strong>
+                  {shown ? <CaretUpIcon size={16} /> : <CaretDownIcon size={16} />}
+                </span>
+              </button>
+              {shown && (
+                <div className="md-recs-detail">
+                  <dl>
+                    <dt>Last done</dt>
+                    <dd>
+                      {i.last_done
+                        ? `${dayText(i.last_done.date)} · ${i.last_done.mileage.toLocaleString(loc())} km`
+                        : 'Not on record'}
+                    </dd>
+                    <dt>Why it matters</dt>
+                    <dd>{i.why}</dd>
+                    <dt>Tip</dt>
+                    <dd>{i.tip}</dd>
+                  </dl>
+                  <button className="md-primary" onClick={() => navigate('garages')}>
+                    <WrenchIcon size={16} /> Book this service
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
+const INSPECTION_CHAINS = [
+  ['A-Katsastus', 'Finland’s largest inspection chain. Book online.', 'https://www.a-katsastus.fi'],
+  [
+    'K1 Katsastajat',
+    'Fast, affordable inspections across Finland.',
+    'https://www.k1katsastajat.fi',
+  ],
+];
+
+// Inspections (katsastus), laid out like the reference app: a note, four counts, the
+// inspection chains to book with, each car's due date, and the next one due on the side.
 export function InspectionsPanel({ open }) {
   const [cars] = useLoad('/recommendations');
-  if (!cars) return <Loading label="Loading…" />;
+  const head = (
+    <header className="md-page-head">
+      <div>
+        <h1>Inspections (Katsastus)</h1>
+        <p>Katsastus dates and reminders for your cars.</p>
+      </div>
+    </header>
+  );
+  if (!cars)
+    return (
+      <div className="md-insp">
+        {head}
+        <Loading label="Loading…" />
+      </div>
+    );
   const remind = (c) =>
     open({
       silent: true,
@@ -281,63 +369,146 @@ export function InspectionsPanel({ open }) {
         toast('Reminder set. We’ll remind you a week before.');
       },
     });
+  const rows = cars.map((c) => ({ ...c, days: c.mot_due ? daysUntil(c.mot_due) : null }));
+  const kind = (d) => (d == null ? 'unset' : d < 0 ? 'overdue' : d <= 30 ? 'soon' : 'ok');
+  const next = rows.filter((r) => r.days != null).sort((a, b) => a.days - b.days)[0];
+  const stats = [
+    ['Cars tracked', rows.length, CarIcon],
+    ['On track', rows.filter((r) => kind(r.days) === 'ok').length, CheckCircleIcon],
+    ['Due soon', rows.filter((r) => kind(r.days) === 'soon').length, ClockIcon],
+    ['Overdue', rows.filter((r) => kind(r.days) === 'overdue').length, XCircleIcon],
+  ];
   return (
-    <>
-      <p className="dash-help">
-        Every car in Finland needs a regular inspection (katsastus). See when yours is due and get a
-        reminder in time.
+    <div className="md-insp">
+      {head}
+      <p className="md-insp-note">
+        <WarningIcon size={18} />
+        <span>
+          <strong>Manual reminder</strong>
+          <span> — </span>
+          <span>Automatic sync with Traficom is still in development.</span>
+        </span>
       </p>
-      {cars.length ? (
-        <div className="dash-list">
-          {cars.map((c) => {
-            const days = c.mot_due ? daysUntil(c.mot_due) : null;
-            return (
-              <article className="dash-row" key={c.vehicle.id}>
-                <div className="dash-row-body">
-                  <div className="dash-row-title">
-                    <h3>{`${c.vehicle.make} ${c.vehicle.model} · ${c.vehicle.registration}`}</h3>
-                    {days != null && (
-                      <Status>{days < 0 ? 'overdue' : days <= 30 ? 'due soon' : 'on track'}</Status>
+      <div className="md-insp-stats">
+        {stats.map(([label, value, Icon]) => (
+          <div key={label} className="md-card md-insp-stat">
+            <span>
+              <Icon size={20} />
+            </span>
+            <div>
+              <small>{label}</small>
+              <strong>{value}</strong>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="md-insp-grid">
+        <div className="md-insp-main">
+          <section className="md-card">
+            <div className="md-card-head">
+              <h2>Your cars</h2>
+            </div>
+            {rows.length ? (
+              <ul className="md-insp-cars">
+                {rows.map((c) => (
+                  <li key={c.vehicle.id}>
+                    <span className="md-insp-icon">
+                      <CarIcon size={20} />
+                    </span>
+                    <div>
+                      <strong>{`${c.vehicle.make} ${c.vehicle.model}`}</strong>
+                      <small>
+                        <span>{c.vehicle.registration}</span>
+                        <span> · </span>
+                        <span>
+                          {!c.mot_due ? (
+                            'No inspection date yet'
+                          ) : c.days < 0 ? (
+                            <>
+                              <span>Overdue since</span> <span>{dayText(c.mot_due)}</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>Due by</span> <span>{dayText(c.mot_due)}</span>
+                              <span> · </span>
+                              <span>{`in ${c.days} days`}</span>
+                            </>
+                          )}
+                        </span>
+                      </small>
+                    </div>
+                    {c.days != null && (
+                      <Status>
+                        {c.days < 0 ? 'overdue' : c.days <= 30 ? 'due soon' : 'on track'}
+                      </Status>
                     )}
+                    <button className="md-ghost md-small" onClick={() => remind(c)}>
+                      Set a reminder
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="md-muted md-pad">Add your car to track its inspection.</p>
+            )}
+          </section>
+          <section>
+            <h2 className="md-insp-h2">Book an inspection</h2>
+            <ul className="md-insp-chains">
+              {INSPECTION_CHAINS.map(([name, text, url]) => (
+                <li key={name} className="md-card">
+                  <span className="md-insp-icon is-grey">
+                    <CarIcon size={20} />
+                  </span>
+                  <div>
+                    <strong>{name}</strong>
+                    <small>{text}</small>
                   </div>
-                  <p>
-                    {c.mot_due
-                      ? days < 0
-                        ? `Overdue since ${dayText(c.mot_due)}`
-                        : `Due by ${dayText(c.mot_due)} · in ${days} days`
-                      : 'No inspection date yet'}
-                  </p>
-                </div>
-                <div className="ex-buttons">
-                  <button className="dash-text-button" onClick={() => remind(c)}>
-                    Set a reminder
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+                  <a
+                    className="md-ghost md-small"
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Book <ArrowSquareOutIcon size={14} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-      ) : (
-        <p className="dash-help">Add your car to track its inspection.</p>
-      )}
-      <div className="dash-section-heading">
-        <h2>Coming soon</h2>
+        <aside className="md-card md-insp-next">
+          <div className="md-card-head">
+            <h2>Next due</h2>
+          </div>
+          <div className="md-insp-nextbody">
+            <span className="md-insp-icon is-grey">
+              <CarIcon size={20} />
+            </span>
+            {next ? (
+              <div>
+                <strong>{`${next.vehicle.make} ${next.vehicle.model}`}</strong>
+                <small>
+                  <span>{next.vehicle.registration}</span>
+                  <span> · </span>
+                  <span>{dayText(next.mot_due)}</span>
+                </small>
+              </div>
+            ) : (
+              <div>
+                <strong>Your vehicle</strong>
+                <small>Status: not set</small>
+              </div>
+            )}
+          </div>
+          {next && (
+            <button className="md-primary md-insp-remind" onClick={() => remind(next)}>
+              Set reminder
+            </button>
+          )}
+        </aside>
       </div>
-      <div className="ex-soon">
-        {COMING_SOON.map(([key, title, text]) => {
-          const Icon =
-            key === 'insurance' ? UmbrellaIcon : key === 'tax' ? ReceiptIcon : CalendarCheckIcon;
-          return (
-            <article className="dash-tile" key={key}>
-              <Icon size={24} />
-              <h3>{title}</h3>
-              <p>{text}</p>
-              <span className="mem-pill">Coming soon</span>
-            </article>
-          );
-        })}
-      </div>
-    </>
+    </div>
   );
 }
 

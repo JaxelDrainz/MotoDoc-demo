@@ -43,6 +43,8 @@ import {
   EyeIcon,
   PencilSimpleIcon,
   TrashIcon,
+  ShieldCheckIcon,
+  CheckIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
 import { Brand } from './Brand.jsx';
@@ -210,6 +212,18 @@ const WHATS_NEW = {
     ['refer', 'Invite & refer', 'Bring garages and drivers you trust to MotoDoc.'],
   ],
 };
+// Pages redone like the reference app draw their own heading, so the old page header is skipped.
+const OWN_HEADER = [
+  'overview',
+  'bookings',
+  'messages',
+  'invoices',
+  'mechanic',
+  'history',
+  'reminders',
+  'inspections',
+  'recommendations',
+];
 const REMINDER_TYPES = [
   ['oil', 'Oil change'],
   ['tyres', 'Tyre change'],
@@ -1650,9 +1664,7 @@ export function Dashboard() {
             <h1>Today</h1>
           </header>
         )}
-        {!['overview', 'bookings', 'messages', 'invoices', 'mechanic', 'history'].includes(
-          selected,
-        ) &&
+        {!OWN_HEADER.includes(selected) &&
           !(selected === 'vehicles' && !data.vehicles.find((v) => v.id === carDetail)) && (
             <header
               className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
@@ -2748,122 +2760,187 @@ export function Dashboard() {
         {selected === 'inspections' && <InspectionsPanel open={open} />}
         {selected === 'refer' && <ReferPanel user={user} />}
 
-        {selected === 'reminders' && (
-          <>
-            <div className="dash-section-heading">
-              <h2>Your reminders</h2>
-              <button
-                className="button button-small"
-                onClick={() =>
-                  open({
-                    title: 'Add a reminder',
-                    note: 'Reminders appear in your notifications a week before the date.',
-                    values: { type: 'other' },
-                    fields: [
-                      {
-                        name: 'title',
-                        label: 'What would you like to remember?',
-                        required: true,
-                        maxLength: 160,
-                      },
-                      {
-                        name: 'type',
-                        label: 'Type',
-                        required: true,
-                        options: REMINDER_TYPES.map(([value, label]) => ({ value, label })),
-                      },
-                      { name: 'due_date', label: 'Date', type: 'date', required: true },
-                      ...(!isGarage && data.vehicles?.length
-                        ? [
-                            {
-                              name: 'vehicle_id',
-                              label: 'Car (optional)',
-                              options: data.vehicles.map((v) => ({
-                                value: v.id,
-                                label: `${v.make} ${v.model} · ${v.registration}`,
-                              })),
-                            },
-                          ]
-                        : []),
-                      { name: 'note', label: 'Note (optional)', type: 'textarea', maxLength: 500 },
-                    ],
-                    save: (d) =>
-                      act('/reminders', {
-                        title: d.title,
-                        type: d.type,
-                        due_date: d.due_date,
-                        note: d.note || '',
-                        ...(d.vehicle_id ? { vehicle_id: d.vehicle_id } : {}),
-                      }),
-                  })
-                }
-              >
-                Add reminder <PlusIcon size={16} />
-              </button>
-            </div>
-            {data.reminders.length ? (
-              <div className="dash-list">
-                {data.reminders.map((r) => (
-                  <article className="dash-row" key={r.id}>
-                    <div className="dash-row-icon">
-                      <BellIcon size={23} />
-                    </div>
-                    <div className="dash-row-body">
-                      <h3>{r.title}</h3>
-                      <p>
-                        {[
-                          date(r.due_date),
-                          REMINDER_TYPES.find(([k]) => k === r.type)?.[1],
-                          r.registration,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                      {r.note && <p>{r.note}</p>}
-                      <Status>
-                        {r.done
-                          ? 'done'
-                          : new Date(r.due_date) < new Date(new Date().toDateString())
-                            ? 'overdue'
-                            : 'upcoming'}
-                      </Status>
-                    </div>
-                    <button
-                      className="dash-text-button"
-                      onClick={() =>
-                        confirm(
-                          r.done ? 'Reopen reminder' : 'Complete reminder',
-                          r.title,
-                          `/reminders/${r.id}`,
-                          { done: !r.done },
-                        )
-                      }
-                    >
-                      {r.done ? 'Reopen' : 'Mark done'}
-                    </button>
-                    <button
-                      className="dash-text-button muted"
-                      onClick={() =>
-                        open({
-                          title: 'Delete this reminder?',
-                          note: r.title,
-                          submit: 'Delete',
-                          save: () => act(`/reminders/${r.id}`, {}, 'DELETE'),
-                        })
-                      }
-                    >
-                      Delete
-                    </button>
-                  </article>
-                ))}
+        {selected === 'reminders' &&
+          (() => {
+            const addReminder = () =>
+              open({
+                title: 'Add a reminder',
+                note: 'Reminders appear in your notifications a week before the date.',
+                values: { type: 'other' },
+                fields: [
+                  {
+                    name: 'title',
+                    label: 'What would you like to remember?',
+                    required: true,
+                    maxLength: 160,
+                  },
+                  {
+                    name: 'type',
+                    label: 'Type',
+                    required: true,
+                    options: REMINDER_TYPES.map(([value, label]) => ({ value, label })),
+                  },
+                  { name: 'due_date', label: 'Date', type: 'date', required: true },
+                  ...(!isGarage && data.vehicles?.length
+                    ? [
+                        {
+                          name: 'vehicle_id',
+                          label: 'Car (optional)',
+                          options: data.vehicles.map((v) => ({
+                            value: v.id,
+                            label: `${v.make} ${v.model} · ${v.registration}`,
+                          })),
+                        },
+                      ]
+                    : []),
+                  { name: 'note', label: 'Note (optional)', type: 'textarea', maxLength: 500 },
+                ],
+                save: (d) =>
+                  act('/reminders', {
+                    title: d.title,
+                    type: d.type,
+                    due_date: d.due_date,
+                    note: d.note || '',
+                    ...(d.vehicle_id ? { vehicle_id: d.vehicle_id } : {}),
+                  }),
+              });
+            const today = new Date(new Date().toDateString());
+            const upcoming = data.reminders.filter((r) => !r.done);
+            const past = data.reminders.filter((r) => r.done);
+            const remIcon = (type) =>
+              type === 'inspection'
+                ? CalendarCheckIcon
+                : type === 'insurance'
+                  ? ShieldCheckIcon
+                  : type === 'tax'
+                    ? ReceiptIcon
+                    : type === 'oil' || type === 'tyres'
+                      ? CarIcon
+                      : BellIcon;
+            const remove = (r) =>
+              open({
+                title: 'Delete this reminder?',
+                note: r.title,
+                submit: 'Delete',
+                save: () => act(`/reminders/${r.id}`, {}, 'DELETE'),
+              });
+            return (
+              <div className="md-narrow md-rem">
+                <header className="md-page-head">
+                  <div>
+                    <h1>Reminders</h1>
+                    <p>A little help remembering what’s next.</p>
+                  </div>
+                  <button className="md-primary" onClick={addReminder}>
+                    <PlusIcon size={16} weight="bold" /> Add reminder
+                  </button>
+                </header>
+                {!data.reminders.length ? (
+                  <Empty icon={BellIcon} title="One less thing to remember">
+                    Add inspection dates, insurance renewals, or your next tyre change.
+                  </Empty>
+                ) : (
+                  <>
+                    {upcoming.length > 0 && (
+                      <section className="md-rem-section">
+                        <h2 className="md-rem-label">Upcoming</h2>
+                        <ul className="md-rem-list">
+                          {upcoming.map((r) => {
+                            const Icon = remIcon(r.type);
+                            const late = new Date(r.due_date) < today;
+                            return (
+                              <li key={r.id} className="md-rem-card">
+                                <span className="md-rem-icon">
+                                  <Icon size={20} />
+                                </span>
+                                <div className="md-rem-body">
+                                  <p className="md-rem-title">
+                                    <strong>{r.title}</strong>
+                                    <span className="md-rem-tag">
+                                      {REMINDER_TYPES.find(([k]) => k === r.type)?.[1] || 'Other'}
+                                    </span>
+                                    {late && <span className="md-rem-tag is-late">Overdue</span>}
+                                  </p>
+                                  {r.note && <p className="md-rem-note">{r.note}</p>}
+                                  <p className="md-rem-meta">
+                                    <span>Due:</span> <span>{date(r.due_date)}</span>
+                                    {r.registration && (
+                                      <>
+                                        <span> • </span>
+                                        <span>{r.registration}</span>
+                                      </>
+                                    )}
+                                  </p>
+                                </div>
+                                <div className="md-rem-actions">
+                                  <button
+                                    type="button"
+                                    className="md-icon-button"
+                                    aria-label="Mark done"
+                                    title="Mark done"
+                                    onClick={() =>
+                                      confirm('Complete reminder', r.title, `/reminders/${r.id}`, {
+                                        done: true,
+                                      })
+                                    }
+                                  >
+                                    <CheckIcon size={17} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="md-icon-button"
+                                    aria-label="Delete"
+                                    title="Delete"
+                                    onClick={() => remove(r)}
+                                  >
+                                    <XIcon size={17} />
+                                  </button>
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </section>
+                    )}
+                    {past.length > 0 && (
+                      <section className="md-rem-section">
+                        <h2 className="md-rem-label">Past</h2>
+                        <ul className="md-rem-list is-past">
+                          {past.map((r) => (
+                            <li key={r.id} className="md-rem-done">
+                              <CheckIcon size={16} />
+                              <span className="md-rem-done-title">{r.title}</span>
+                              <span className="md-rem-done-date">{date(r.due_date)}</span>
+                              <button
+                                type="button"
+                                className="md-link"
+                                onClick={() =>
+                                  confirm('Reopen reminder', r.title, `/reminders/${r.id}`, {
+                                    done: false,
+                                  })
+                                }
+                              >
+                                Reopen
+                              </button>
+                              <button
+                                type="button"
+                                className="md-icon-button"
+                                aria-label="Delete"
+                                title="Delete"
+                                onClick={() => remove(r)}
+                              >
+                                <XIcon size={15} />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+                  </>
+                )}
               </div>
-            ) : (
-              <Empty icon={BellIcon} title="One less thing to remember">
-                Add inspection dates, insurance renewals, or your next tyre change.
-              </Empty>
-            )}
-          </>
-        )}
+            );
+          })()}
         {selected === 'account' && (
           <article className="dash-tile dash-account-settings">
             <LockKeyIcon size={30} />

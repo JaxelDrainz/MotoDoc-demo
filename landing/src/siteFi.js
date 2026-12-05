@@ -176,6 +176,8 @@ Jos haluat kopion tiedoistasi tai tilisi poistettavaksi, katso [tietosuojaselost
 
 export const fiStrings = {
   'Plan service': 'Suunnittele huolto',
+  'in {x} days': '{x} päivän päästä',
+  'in 1 days': 'huomenna',
   'Inspection in {x} days': 'Katsastus {x} päivän päästä',
   'Inspection in 1 day': 'Katsastus huomenna',
   'Inspection 1 day late': 'Katsastus 1 päivän myöhässä',
@@ -3489,6 +3491,19 @@ export const fiStrings = {
   'What was done, when and by whom.': 'Mitä tehtiin, milloin ja kenen toimesta.',
   'Filter by car': 'Suodata auton mukaan',
   'Cost:': 'Hinta:',
+  'Due:': 'Erääntyy:',
+  'Service recommendations': 'Huoltosuositukset',
+  'What each of your cars needs next, based on its mileage, history and the season.':
+    'Mitä autosi tarvitsevat seuraavaksi ajomäärän, historian ja vuodenajan perusteella.',
+  'Next:': 'Seuraava:',
+  'Automatic sync with Traficom is still in development.':
+    'Automaattinen synkronointi Traficomin kanssa on vielä kehitteillä.',
+  'Cars tracked': 'Seurattavat autot',
+  'Finland’s largest inspection chain. Book online.':
+    'Suomen suurin katsastusketju. Varaa verkossa.',
+  'Fast, affordable inspections across Finland.': 'Nopeat ja edulliset katsastukset koko Suomessa.',
+  'Overdue since': 'Myöhässä alkaen',
+  'Due by': 'Määräaika',
 };
 
 export const fiGlossary = [
