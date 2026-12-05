@@ -40,6 +40,9 @@ import {
   CaretRightIcon,
   ListBulletsIcon,
   CalendarDotsIcon,
+  EyeIcon,
+  PencilSimpleIcon,
+  TrashIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
 import { Brand } from './Brand.jsx';
@@ -1647,70 +1650,71 @@ export function Dashboard() {
             <h1>Today</h1>
           </header>
         )}
-        {!['overview', 'bookings', 'messages', 'invoices'].includes(selected) && (
-          <header
-            className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
-            data-role={isGarage ? 'garage' : 'driver'}
-          >
-            <div>
-              <span className="eyebrow">Your MotoDoc</span>
-              <h1>
-                {selected === 'overview'
-                  ? `Hello, ${user.name.split(' ')[0]}.`
-                  : nav.find((n) => n[0] === selected)?.[2] || 'No access'}
-              </h1>
-              <p>
-                {selected === 'overview'
-                  ? isGarage
-                    ? 'A clear view of your garage, and the people who trust it.'
-                    : 'Your car care, clearly organised.'
-                  : selected === 'bookings'
-                    ? 'From your next appointment to the last repair.'
-                    : selected === 'memberships'
-                      ? 'Good things from a garage you know.'
-                      : selected === 'invoices'
-                        ? 'Your service costs, all in one place.'
-                        : selected === 'reminders'
-                          ? 'A little help remembering what’s next.'
-                          : selected === 'notifications'
-                            ? 'Every update that needs your attention, in one place.'
-                            : selected === 'plan'
-                              ? 'Free or Pro: pick what suits you.'
-                              : selected === 'recommendations'
-                                ? 'What each of your cars needs next, and why.'
-                                : selected === 'inspections'
-                                  ? 'Katsastus dates and reminders for your cars.'
-                                  : selected === 'assistant'
-                                    ? 'Quick answers about your car and MotoDoc, any time.'
-                                    : selected === 'refer'
-                                      ? 'Bring people you trust to MotoDoc.'
-                                      : selected === 'fuel-day'
-                                        ? 'Free fuel from MotoDoc at a partner station, one day only.'
-                                        : selected === 'marketplace'
-                                          ? 'Emergency help from nearby garages, with prices up front.'
-                                          : selected === 'team'
-                                            ? 'Who works with you, and what each person can see and do.'
-                                            : selected === 'no-access'
-                                              ? 'This part of the garage account isn’t shared with you.'
-                                              : 'Keep the details that matter together.'}
-              </p>
-            </div>
-            <span className="dash-connected">
-              <span /> Connected
-            </span>
-            {selected === 'overview' && (
-              <img
-                className="dash-home-photo"
-                src={
-                  isGarage
-                    ? '/landing/assets/garage-owner.webp'
-                    : '/landing/assets/care-reminder.webp'
-                }
-                alt=""
-              />
-            )}
-          </header>
-        )}
+        {!['overview', 'bookings', 'messages', 'invoices'].includes(selected) &&
+          !(selected === 'vehicles' && !data.vehicles.find((v) => v.id === carDetail)) && (
+            <header
+              className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
+              data-role={isGarage ? 'garage' : 'driver'}
+            >
+              <div>
+                <span className="eyebrow">Your MotoDoc</span>
+                <h1>
+                  {selected === 'overview'
+                    ? `Hello, ${user.name.split(' ')[0]}.`
+                    : nav.find((n) => n[0] === selected)?.[2] || 'No access'}
+                </h1>
+                <p>
+                  {selected === 'overview'
+                    ? isGarage
+                      ? 'A clear view of your garage, and the people who trust it.'
+                      : 'Your car care, clearly organised.'
+                    : selected === 'bookings'
+                      ? 'From your next appointment to the last repair.'
+                      : selected === 'memberships'
+                        ? 'Good things from a garage you know.'
+                        : selected === 'invoices'
+                          ? 'Your service costs, all in one place.'
+                          : selected === 'reminders'
+                            ? 'A little help remembering what’s next.'
+                            : selected === 'notifications'
+                              ? 'Every update that needs your attention, in one place.'
+                              : selected === 'plan'
+                                ? 'Free or Pro: pick what suits you.'
+                                : selected === 'recommendations'
+                                  ? 'What each of your cars needs next, and why.'
+                                  : selected === 'inspections'
+                                    ? 'Katsastus dates and reminders for your cars.'
+                                    : selected === 'assistant'
+                                      ? 'Quick answers about your car and MotoDoc, any time.'
+                                      : selected === 'refer'
+                                        ? 'Bring people you trust to MotoDoc.'
+                                        : selected === 'fuel-day'
+                                          ? 'Free fuel from MotoDoc at a partner station, one day only.'
+                                          : selected === 'marketplace'
+                                            ? 'Emergency help from nearby garages, with prices up front.'
+                                            : selected === 'team'
+                                              ? 'Who works with you, and what each person can see and do.'
+                                              : selected === 'no-access'
+                                                ? 'This part of the garage account isn’t shared with you.'
+                                                : 'Keep the details that matter together.'}
+                </p>
+              </div>
+              <span className="dash-connected">
+                <span /> Connected
+              </span>
+              {selected === 'overview' && (
+                <img
+                  className="dash-home-photo"
+                  src={
+                    isGarage
+                      ? '/landing/assets/garage-owner.webp'
+                      : '/landing/assets/care-reminder.webp'
+                  }
+                  alt=""
+                />
+              )}
+            </header>
+          )}
         {error && (
           <div role="alert" className="dash-error">
             {error}
@@ -2118,60 +2122,84 @@ export function Dashboard() {
         )}
         {selected === 'vehicles' && !data.vehicles.find((v) => v.id === carDetail) && (
           <>
-            <div className="dash-section-heading">
-              <h2>
-                {data.vehicles.length} {data.vehicles.length === 1 ? 'vehicle' : 'vehicles'}
-              </h2>
-              <button className="button button-small" onClick={() => changeVehicle()}>
-                <PlusIcon size={17} /> Add vehicle
+            <div className="md-page-head md-narrow">
+              <div>
+                <h1>My cars</h1>
+              </div>
+              <button type="button" className="md-primary" onClick={() => changeVehicle()}>
+                <PlusIcon size={16} weight="bold" /> Add vehicle
               </button>
             </div>
             {data.vehicles.length ? (
-              <div className="dash-grid">
-                {data.vehicles.map((v) => (
-                  <article className="dash-tile" key={v.id}>
-                    <span className="dash-plate">{v.registration}</span>
-                    <CarPicture vehicle={v} />
-                    <h3>
-                      {v.make} {v.model}
-                    </h3>
-                    <p>
-                      {[v.year, `${v.mileage.toLocaleString(loc())} km`, FUEL[v.fuel_type]]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                    {deadlinesOf(v)[0] && (
-                      <span
-                        className={`dash-deadline ${deadlinesOf(v)[0].days < 0 ? 'late' : deadlinesOf(v)[0].days <= 30 ? 'soon' : 'ok'}`}
-                      >
-                        {deadlineText(deadlinesOf(v)[0])}
-                      </span>
-                    )}
-                    <div className="dash-tile-actions">
-                      <button className="dash-text-button" onClick={() => setCarDetail(v.id)}>
-                        Details
-                      </button>
-                      <button className="dash-text-button" onClick={() => changeVehicle(v)}>
-                        Edit
-                      </button>
+              <ul className="md-cars">
+                {data.vehicles.map((v) => {
+                  const next = deadlinesOf(v)[0];
+                  return (
+                    <li key={v.id}>
                       <button
-                        className="dash-text-button muted"
-                        onClick={() =>
-                          confirm(
-                            'Remove this vehicle?',
-                            `${v.make} ${v.model} · ${v.registration}. Its service history, bookings and invoices are kept. You’ll still find them in Service history.`,
-                            `/vehicles/${v.id}`,
-                            {},
-                            'DELETE',
-                          )
-                        }
+                        type="button"
+                        className="md-car-main"
+                        onClick={() => setCarDetail(v.id)}
                       >
-                        Remove
+                        <span className="md-car-icon">
+                          <CarIcon size={24} />
+                        </span>
+                        <span className="md-car-text">
+                          <strong>{`${v.make} ${v.model}`}</strong>
+                          <span>{[v.year, v.registration].filter(Boolean).join(' • ')}</span>
+                          <small>
+                            {[`${v.mileage.toLocaleString(loc())} km`, FUEL[v.fuel_type]]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </small>
+                        </span>
+                        {next && (
+                          <span
+                            className={`md-car-due ${next.days < 0 ? 'late' : next.days <= 30 ? 'soon' : 'ok'}`}
+                          >
+                            {deadlineText(next)}
+                          </span>
+                        )}
                       </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
+                      <div className="md-car-actions">
+                        <button
+                          type="button"
+                          aria-label="Details"
+                          title="Details"
+                          onClick={() => setCarDetail(v.id)}
+                        >
+                          <EyeIcon size={18} />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Edit"
+                          title="Edit"
+                          onClick={() => changeVehicle(v)}
+                        >
+                          <PencilSimpleIcon size={18} />
+                        </button>
+                        <button
+                          type="button"
+                          className="danger"
+                          aria-label="Remove"
+                          title="Remove"
+                          onClick={() =>
+                            confirm(
+                              'Remove this vehicle?',
+                              `${v.make} ${v.model} · ${v.registration}. Its service history, bookings and invoices are kept. You’ll still find them in Service history.`,
+                              `/vehicles/${v.id}`,
+                              {},
+                              'DELETE',
+                            )
+                          }
+                        >
+                          <TrashIcon size={18} />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             ) : (
               <Empty
                 icon={CarIcon}

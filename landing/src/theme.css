@@ -2009,3 +2009,135 @@ a:focus-visible {
   border-color: #2a332b;
   background: #0f1410;
 }
+
+/* ===== My cars page, like the reference app =====
+   A narrow list of white cards: green car icon, name, year and plate, with view, edit and
+   remove icons on the right. */
+.md-narrow,
+.md-cars {
+  max-width: 768px;
+}
+.md-cars {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.md-cars li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid #e7ebee;
+  border-radius: 20px;
+  background: #fff;
+}
+.md-car-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.md-car-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: #1a9e51;
+}
+.md-car-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.md-car-text strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.md-car-text span {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.md-car-text small {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.md-car-due {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #ebf9f1;
+  color: #1a9e51;
+}
+.md-car-due.soon {
+  background: #fef3c7;
+  color: #92400e;
+}
+.md-car-due.late {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.md-car-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.md-car-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.md-car-actions button:hover {
+  background: #f6f7f9;
+  color: var(--ink);
+}
+.md-car-actions button.danger {
+  color: #dc2626;
+}
+.md-car-actions button.danger:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+@media (max-width: 560px) {
+  .md-cars li {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .md-car-main {
+    flex-wrap: wrap;
+  }
+  .md-car-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+:root[data-theme='dark'] .md-cars li {
+  border-color: #2a332b;
+  background: #171d18;
+}
+:root[data-theme='dark'] .md-car-actions button:hover {
+  background: #1f2620;
+}

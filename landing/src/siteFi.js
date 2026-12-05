@@ -176,6 +176,17 @@ Jos haluat kopion tiedoistasi tai tilisi poistettavaksi, katso [tietosuojaselost
 
 export const fiStrings = {
   'Plan service': 'Suunnittele huolto',
+  'Inspection in {x} days': 'Katsastus {x} päivän päästä',
+  'Inspection in 1 day': 'Katsastus huomenna',
+  'Inspection 1 day late': 'Katsastus 1 päivän myöhässä',
+  'Insurance in {x} days': 'Vakuutus {x} päivän päästä',
+  'Insurance in 1 day': 'Vakuutus huomenna',
+  'Insurance {x} days late': 'Vakuutus {x} päivää myöhässä',
+  'Insurance 1 day late': 'Vakuutus 1 päivän myöhässä',
+  'Vehicle tax in {x} days': 'Ajoneuvovero {x} päivän päästä',
+  'Vehicle tax in 1 day': 'Ajoneuvovero huomenna',
+  'Vehicle tax {x} days late': 'Ajoneuvovero {x} päivää myöhässä',
+  'Vehicle tax 1 day late': 'Ajoneuvovero 1 päivän myöhässä',
   '{x} days': '{x} päivää',
   '{x} day': '{x} päivä',
   'Photo: {x}': 'Kuva: {x}',
@@ -3442,6 +3453,11 @@ export const fiStrings = {
   'Search invoices': 'Hae laskuja',
   'No invoices match your search.': 'Haullasi ei löytynyt laskuja.',
   'To pay ({x})': 'Maksettavana ({x})',
+  'My cars': 'Autoni',
+  'Inspection today': 'Katsastus tänään',
+  'Inspection {x} days late': 'Katsastus {x} päivää myöhässä',
+  'Insurance today': 'Vakuutus tänään',
+  'Vehicle tax today': 'Ajoneuvovero tänään',
 };
 
 export const fiGlossary = [
