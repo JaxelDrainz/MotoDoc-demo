@@ -179,6 +179,7 @@ export const fiStrings = {
   'in {x} days': '{x} päivän päästä',
   '{x} booking requests': '{x} varauspyyntöä',
   '{x} cars': '{x} autoa',
+  '{x} services': '{x} huoltoa',
   'All ({x})': 'Kaikki ({x})',
   'Garage members ({x})': 'Korjaamon jäsenet ({x})',
   'Non-members ({x})': 'Ei-jäsenet ({x})',
@@ -3569,6 +3570,13 @@ export const fiStrings = {
   'Every approved appointment as a live job. Update progress and message the customer.':
     'Jokainen hyväksytty aika on käynnissä oleva työ. Päivitä edistyminen ja viesti asiakkaalle.',
   'total spent': 'käytetty yhteensä',
+  'How your garage is doing: customers, bookings and income.':
+    'Miten korjaamollasi menee: asiakkaat, varaukset ja tulot.',
+  '1 service': '1 huolto',
+  'Invite the people who work with you and choose exactly what each of them can do.':
+    'Kutsu kanssasi työskentelevät ihmiset ja valitse tarkalleen, mitä kukin voi tehdä.',
+  Invited: 'Kutsuttu',
+  Paused: 'Tauolla',
 };
 
 export const fiGlossary = [

@@ -1,6 +1,18 @@
 import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarXIcon, ClockIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
+import {
+  CalendarCheckIcon,
+  CalendarXIcon,
+  ClockIcon,
+  CrownIcon,
+  CurrencyEurIcon,
+  PlusIcon,
+  TrendUpIcon,
+  UserCheckIcon,
+  UsersIcon,
+  WrenchIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { api } from './api.js';
 import { toast } from './Toasts.jsx';
 import { SPECIALIZATIONS, WEEKDAYS, hoursProblem } from './finland.js';
@@ -484,76 +496,100 @@ export function AnalyticsPanel({ data }) {
   const repeat = customers.filter((c) => Number(c.booking_count) > 1).length;
   const euro = (cents) =>
     new Intl.NumberFormat(loc(), { style: 'currency', currency: 'EUR' }).format(cents / 100);
+  const retention = customers.length ? Math.round((repeat / customers.length) * 100) : null;
+  const outstanding = invoices
+    .filter((i) => ['unpaid', 'overdue'].includes(i.state))
+    .reduce((sum, i) => sum + i.totals.total, 0);
   const tiles = [
-    ['Total customers', customers.length],
-    ['Active customers (90 days)', active.size],
-    ['Bookings this month', bookings.filter((b) => b.starts_at.startsWith(month)).length],
-    ['Revenue received', euro(revenue)],
-    ['Active members', members.length],
-    ['Membership income / year', euro(memberRevenue)],
+    [UsersIcon, 'Total customers', customers.length],
+    [UserCheckIcon, 'Active customers (90 days)', active.size],
+    [
+      CalendarCheckIcon,
+      'Bookings this month',
+      bookings.filter((b) => b.starts_at.startsWith(month)).length,
+    ],
+    [CurrencyEurIcon, 'Revenue received', euro(revenue)],
+    [CrownIcon, 'Active members', members.length],
+    [CrownIcon, 'Membership income / year', euro(memberRevenue)],
   ];
   return (
-    <>
-      <div className="dash-section-heading">
-        <h2>Analytics</h2>
-      </div>
-      <div className="dash-stats gt-analytics-tiles">
-        {tiles.map(([label, value]) => (
-          <article key={label}>
-            <p>{label}</p>
+    <div className="md-an">
+      <header className="md-page-head">
+        <div>
+          <h1>Analytics</h1>
+          <p>How your garage is doing: customers, bookings and income.</p>
+        </div>
+      </header>
+      <div className="md-an-tiles">
+        {tiles.map(([Icon, label, value]) => (
+          <div key={label} className="md-card md-an-tile">
+            <span className="md-an-top">
+              <span className="md-gh-aicon is-small">
+                <Icon size={16} />
+              </span>
+              <span>{label}</span>
+            </span>
             <strong>{value}</strong>
-          </article>
+          </div>
         ))}
       </div>
-      <div className="gt-analytics">
-        <article className="dash-tile">
-          <h3>Popular services</h3>
+      <div className="md-an-grid">
+        <section className="md-card md-an-card">
+          <h2>
+            <WrenchIcon size={20} /> Popular services
+          </h2>
           {popular.length ? (
-            <ul className="gt-bars">
-              {popular.map(([service, count]) => (
+            <ol className="md-an-bars">
+              {popular.map(([service, count], i) => (
                 <li key={service}>
-                  <span>{service}</span>
-                  <span className="gt-bar" aria-hidden="true">
-                    <span style={{ width: `${(count / top) * 100}%` }} />
-                  </span>
-                  <strong>{count}</strong>
+                  <span className="md-an-rank">{i + 1}</span>
+                  <div>
+                    <p>
+                      <strong>{service}</strong>
+                      <small>{count === 1 ? '1 service' : `${count} services`}</small>
+                    </p>
+                    <span className="md-an-bar">
+                      <span style={{ width: `${(count / top) * 100}%` }} />
+                    </span>
+                  </div>
                 </li>
               ))}
-            </ul>
+            </ol>
           ) : (
-            <p className="dash-help">Completed services appear here.</p>
+            <p className="md-muted">Completed services appear here.</p>
           )}
-        </article>
-        <article className="dash-tile">
-          <h3>Key metrics</h3>
-          <dl className="gt-metrics">
+        </section>
+        <section className="md-card md-an-card">
+          <h2>
+            <TrendUpIcon size={20} /> Key metrics
+          </h2>
+          <div className="md-an-metrics">
             <div>
-              <dt>Customer retention</dt>
-              <dd>
-                {customers.length ? `${Math.round((repeat / customers.length) * 100)}%` : '—'}
-              </dd>
+              <small>Customer retention</small>
+              <strong>{retention == null ? '—' : `${retention}%`}</strong>
+              {retention != null && (
+                <span className="md-an-bar">
+                  <span style={{ width: `${retention}%` }} />
+                </span>
+              )}
             </div>
             <div>
-              <dt>Average customer lifetime value</dt>
-              <dd>{customers.length ? euro(Math.round(revenue / customers.length)) : '—'}</dd>
+              <small>Average customer lifetime value</small>
+              <strong>
+                {customers.length ? euro(Math.round(revenue / customers.length)) : '—'}
+              </strong>
             </div>
             <div>
-              <dt>Average revenue per service</dt>
-              <dd>{paid.length ? euro(Math.round(revenue / paid.length)) : '—'}</dd>
+              <small>Average revenue per service</small>
+              <strong>{paid.length ? euro(Math.round(revenue / paid.length)) : '—'}</strong>
             </div>
             <div>
-              <dt>Outstanding invoices</dt>
-              <dd>
-                {euro(
-                  invoices
-                    .filter((i) => ['unpaid', 'overdue'].includes(i.state))
-                    .reduce((sum, i) => sum + i.totals.total, 0),
-                )}
-              </dd>
+              <small>Outstanding invoices</small>
+              <strong>{euro(outstanding)}</strong>
             </div>
-          </dl>
-        </article>
+          </div>
+        </section>
       </div>
-    </>
+    </div>
   );
 }

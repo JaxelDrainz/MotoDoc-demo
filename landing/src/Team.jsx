@@ -3,11 +3,16 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRightIcon,
   CopyIcon,
+  EnvelopeSimpleIcon,
   LockKeyIcon,
   PauseCircleIcon,
+  PencilSimpleIcon,
+  PhoneIcon,
   PlusIcon,
   ShieldCheckIcon,
+  TrashIcon,
   UserMinusIcon,
+  UserPlusIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
@@ -225,44 +230,69 @@ export function TeamPanel({ open, user }) {
   const people = [team.owner, ...team.members];
   const rows = [...people, ...team.invites];
   return (
-    <>
-      <div className="dash-stats team-stats">
+    <div className="md-team">
+      <header className="md-page-head">
+        <div>
+          <h1>Team & access</h1>
+          <p>Invite the people who work with you and choose exactly what each of them can do.</p>
+        </div>
+        <button className="md-primary" onClick={invite}>
+          <UserPlusIcon size={16} weight="bold" /> Invite someone
+        </button>
+      </header>
+      <div className="md-team-stats">
         {[
           [UsersThreeIcon, 'People', people.length],
           [ShieldCheckIcon, 'Active', people.filter((p) => p.status === 'active').length],
           [PlusIcon, 'Pending invites', team.invites.length],
         ].map(([Icon, label, value]) => (
-          <article key={label}>
-            <Icon size={23} />
-            <p>{label}</p>
+          <div key={label} className="md-card md-gh-stat">
+            <span className="md-gh-stat-top">
+              <span className="md-gh-aicon is-small">
+                <Icon size={16} />
+              </span>
+              <span>{label}</span>
+            </span>
             <strong>{value}</strong>
-          </article>
+          </div>
         ))}
       </div>
-      <div className="dash-section-heading">
-        <h2>Your team</h2>
-        <button className="button button-small" onClick={invite}>
-          Invite someone <PlusIcon size={16} />
-        </button>
-      </div>
-      <div className="dash-list">
+      <ul className="md-card md-team-list">
         {rows.map((p) => {
           const isOwner = p.role === 'owner',
             isInvite = p.status === 'invited',
             isMe = p.id === user.id;
           return (
-            <article className="dash-row team-row" key={p.code || p.id}>
-              <div className="dash-row-body">
-                <div className="dash-row-title">
-                  <h3>
-                    {p.name}
-                    {isMe && <span className="team-you"> (you)</span>}
-                  </h3>
-                  <span className="team-role">{roleName(p.role)}</span>
-                  <Status>{p.status}</Status>
-                </div>
-                <p>{[p.email, p.phone].filter(Boolean).join(' · ')}</p>
-                <p className="team-areas">
+            <li key={p.code || p.id}>
+              <span className="md-team-avatar">
+                {(p.name || p.email || '?').charAt(0).toUpperCase()}
+              </span>
+              <div className="md-team-body">
+                <p className="md-team-name">
+                  <strong>{p.name || p.email}</strong>
+                  {isMe && <span className="md-muted">(you)</span>}
+                  <span className="md-team-pill">{roleName(p.role)}</span>
+                  {isInvite ? (
+                    <span className="md-team-pill is-invited">Invited</span>
+                  ) : (
+                    p.status !== 'active' && <span className="md-team-pill">Paused</span>
+                  )}
+                </p>
+                <p className="md-team-contact">
+                  {p.email && (
+                    <span>
+                      <EnvelopeSimpleIcon size={12} />
+                      <span>{p.email}</span>
+                    </span>
+                  )}
+                  {p.phone && (
+                    <span>
+                      <PhoneIcon size={12} />
+                      <span>{p.phone}</span>
+                    </span>
+                  )}
+                </p>
+                <p className="md-team-areas">
                   {isOwner ? (
                     'Full access to everything'
                   ) : p.permissions.length ? (
@@ -273,44 +303,57 @@ export function TeamPanel({ open, user }) {
                 </p>
               </div>
               {!isOwner && !isMe && (
-                <div className="dash-row-actions">
+                <div className="md-team-actions">
                   {isInvite ? (
                     <>
-                      <button className="dash-text-button" onClick={() => copy(p.code)}>
-                        <CopyIcon size={15} /> Copy invite link
+                      <button className="md-ghost md-small" onClick={() => copy(p.code)}>
+                        <CopyIcon size={14} /> Copy invite link
                       </button>
-                      <button className="dash-text-button" onClick={() => resend(p)}>
+                      <button className="md-ghost md-small" onClick={() => resend(p)}>
                         Resend
                       </button>
-                      <button className="dash-text-button muted" onClick={() => cancel(p)}>
-                        Cancel invite
+                      <button
+                        className="md-icon-button danger"
+                        aria-label="Cancel invite"
+                        title="Cancel invite"
+                        onClick={() => cancel(p)}
+                      >
+                        <TrashIcon size={16} />
                       </button>
                     </>
                   ) : (
                     <>
-                      <button className="dash-text-button" onClick={() => access(p)}>
-                        Access
+                      <button className="md-ghost md-small" onClick={() => access(p)}>
+                        <ShieldCheckIcon size={14} /> Access
                       </button>
-                      <button className="dash-text-button" onClick={() => role(p)}>
-                        Edit role
+                      <button
+                        className="md-ghost md-small"
+                        aria-label="Edit role"
+                        title="Edit role"
+                        onClick={() => role(p)}
+                      >
+                        <PencilSimpleIcon size={14} />
                       </button>
-                      <button className="dash-text-button" onClick={() => pause(p)}>
+                      <button className="md-ghost md-small" onClick={() => pause(p)}>
                         {p.active ? 'Pause' : 'Activate'}
                       </button>
-                      <button className="dash-text-button muted" onClick={() => remove(p)}>
-                        Remove
+                      <button
+                        className="md-icon-button danger"
+                        aria-label="Remove"
+                        title="Remove"
+                        onClick={() => remove(p)}
+                      >
+                        <TrashIcon size={16} />
                       </button>
                     </>
                   )}
                 </div>
               )}
-            </article>
+            </li>
           );
         })}
-      </div>
-      <div className="dash-section-heading">
-        <h2>Roles</h2>
-      </div>
+      </ul>
+      <h2 className="md-rem-label md-team-roles-h">Roles</h2>
       <div className="team-roles">
         {Object.entries(ROLES).map(([key, [label, about, areas]]) => (
           <article key={key}>
@@ -322,7 +365,7 @@ export function TeamPanel({ open, user }) {
           </article>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
