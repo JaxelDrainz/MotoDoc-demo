@@ -3184,3 +3184,220 @@ a:focus-visible {
   background: #132f1d;
   color: #4ade80;
 }
+
+/* ===== Car detail, like the reference app =====
+   Back link, a card with the car and its details, important dates, then its service history. */
+.md-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.md-back:hover {
+  color: var(--ink);
+}
+.md-car-card,
+.md-car-block {
+  margin-bottom: 24px;
+  padding: 24px;
+}
+.md-car-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.md-car-big {
+  display: grid;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 18px;
+  background: #e8f6ee;
+  color: #1a9e51;
+}
+.md-car-name {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.md-car-name h1 {
+  margin: 0;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  text-transform: none;
+  color: var(--ink);
+}
+.md-car-name p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+.md-car-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.md-icon-button.danger:hover {
+  background: #fdecec;
+  color: #b42318;
+}
+.md-car-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.md-car-details dt,
+.md-car-dates small {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.md-car-dates small {
+  display: block;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.md-car-details dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.md-car-block h2 {
+  margin: 0 0 16px;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--ink);
+}
+.md-car-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.md-car-block-head strong {
+  color: var(--ink);
+}
+.md-car-dates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.md-car-dates li,
+.md-car-records li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f6f7f9;
+}
+.md-car-dates li > div,
+.md-car-records li > div {
+  flex: 1;
+  min-width: 0;
+}
+.md-car-dates strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+.md-car-dicon {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: #e8f6ee;
+  color: #1a9e51;
+}
+.md-car-when {
+  display: block;
+  font-size: 12px;
+  color: #1a9e51;
+}
+.md-car-when.is-soon {
+  color: #a15c00;
+}
+.md-car-when.is-late {
+  color: #b42318;
+}
+.md-car-records {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.md-car-records li {
+  align-items: flex-start;
+}
+.md-car-records strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+.md-car-records small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.md-car-records p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.md-car-cost {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.md-car-none {
+  padding: 16px 0;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .md-car-card,
+  .md-car-block {
+    padding: 20px;
+  }
+  .md-car-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .md-car-dates {
+    grid-template-columns: 1fr;
+  }
+}
+:root[data-theme='dark'] .md-car-big,
+:root[data-theme='dark'] .md-car-dicon {
+  background: #132f1d;
+}
+:root[data-theme='dark'] .md-car-dates li,
+:root[data-theme='dark'] .md-car-records li {
+  background: #1f2620;
+}
+:root[data-theme='dark'] .md-icon-button.danger:hover {
+  background: #3a1717;
+  color: #fca5a5;
+}

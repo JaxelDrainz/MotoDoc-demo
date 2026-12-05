@@ -177,6 +177,7 @@ Jos haluat kopion tiedoistasi tai tilisi poistettavaksi, katso [tietosuojaselost
 export const fiStrings = {
   'Plan service': 'Suunnittele huolto',
   'in {x} days': '{x} päivän päästä',
+  '{x} days late': '{x} päivää myöhässä',
   'in 1 days': 'huomenna',
   'Inspection in {x} days': 'Katsastus {x} päivän päästä',
   'Inspection in 1 day': 'Katsastus huomenna',
@@ -3504,6 +3505,11 @@ export const fiStrings = {
   'Fast, affordable inspections across Finland.': 'Nopeat ja edulliset katsastukset koko Suomessa.',
   'Overdue since': 'Myöhässä alkaen',
   'Due by': 'Määräaika',
+  'Plate number': 'Rekisterinumero',
+  'Fuel type': 'Polttoaine',
+  'Important dates': 'Tärkeät päivämäärät',
+  'Not set': 'Ei asetettu',
+  'Add date': 'Lisää päivämäärä',
 };
 
 export const fiGlossary = [

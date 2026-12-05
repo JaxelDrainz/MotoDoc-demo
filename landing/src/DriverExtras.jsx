@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftIcon,
+  CarIcon,
+  FileTextIcon,
+  PencilSimpleIcon,
+  TrashIcon,
   CalendarBlankIcon,
   ChatCircleIcon,
   CheckIcon,
@@ -53,99 +57,123 @@ export function CarDetail({ vehicle: v, history, onBack, onEdit, onRemove }) {
   const records = history.filter((r) => r.vehicle_id === v.id);
   const spent = records.reduce((s, r) => s + (r.cost_cents || 0), 0);
   const deadlines = [
-    ['Inspection', v.mot_due],
-    ['Insurance', v.insurance_due],
-    ['Vehicle tax', v.tax_due],
+    ['Inspection', v.mot_due, CalendarBlankIcon],
+    ['Insurance', v.insurance_due, ShieldCheckIcon],
+    ['Vehicle tax', v.tax_due, FileTextIcon],
+  ];
+  const details = [
+    ['Make', v.make],
+    ['Model', v.model],
+    ['Year', v.year || '—'],
+    ['Plate number', v.registration || '—'],
+    ['Fuel type', FUEL[v.fuel_type] || '—'],
+    ['Mileage', `${v.mileage.toLocaleString(loc())} km`],
+    ['VIN', v.vin || '—'],
+    ...(v.oil_life != null ? [['Oil life', `${v.oil_life}%`]] : []),
+    ...(v.brake_wear != null ? [['Brake wear', `${v.brake_wear}%`]] : []),
   ];
   return (
-    <>
-      <button className="dash-text-button dx-back" onClick={onBack}>
+    <div className="md-narrow md-car-page">
+      <button className="md-back" onClick={onBack}>
         <ArrowLeftIcon size={16} /> All cars
       </button>
-      <article className="dash-tile dx-car">
-        <span className="dash-plate">{v.registration}</span>
-        <h2>{`${v.make} ${v.model}`}</h2>
-        <p>{[v.year, FUEL[v.fuel_type]].filter(Boolean).join(' · ')}</p>
-        <div className="ex-buttons">
-          <button className="button button-small" onClick={onEdit}>
-            Edit details
-          </button>
-          <button className="dash-text-button muted" onClick={onRemove}>
-            Remove car
-          </button>
+      <section className="md-card md-car-card">
+        <div className="md-car-top">
+          <span className="md-car-big">
+            <CarIcon size={32} />
+          </span>
+          <div className="md-car-name">
+            <h1>{`${v.make} ${v.model}`}</h1>
+            <p>{[v.year, v.registration].filter(Boolean).join(' • ')}</p>
+          </div>
+          <div className="md-car-tools">
+            <button className="md-ghost md-small" onClick={onEdit}>
+              <PencilSimpleIcon size={15} /> Edit details
+            </button>
+            <button
+              type="button"
+              className="md-icon-button danger"
+              aria-label="Remove car"
+              title="Remove car"
+              onClick={onRemove}
+            >
+              <TrashIcon size={17} />
+            </button>
+          </div>
         </div>
-      </article>
-      <div className="dash-section-heading">
-        <h2>Deadlines</h2>
-      </div>
-      <div className="dash-list">
-        {deadlines.map(([label, due]) => {
-          const n = due ? daysTo(due) : null;
-          return (
-            <article className="dash-row" key={label}>
-              <div className="dash-row-body">
-                <div className="dash-row-title">
-                  <h3>{label}</h3>
-                  {due && <Status>{n < 0 ? 'overdue' : n <= 30 ? 'due soon' : 'on track'}</Status>}
-                </div>
-                <p>
-                  {!due
-                    ? 'Not set. Add the date under Edit details.'
-                    : n < 0
-                      ? `${day(due)} · ${-n} days late`
-                      : `${day(due)} · in ${n} days`}
-                </p>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-      <div className="dash-section-heading">
-        <h2>Details</h2>
-      </div>
-      <dl className="mk-summary dash-tile">
-        <dt>Mileage</dt>
-        <dd>{`${v.mileage.toLocaleString(loc())} km`}</dd>
-        <dt>Fuel</dt>
-        <dd>{FUEL[v.fuel_type] || '—'}</dd>
-        <dt>VIN</dt>
-        <dd>{v.vin || '—'}</dd>
-        {v.oil_life != null && (
-          <>
-            <dt>Oil life</dt>
-            <dd>{`${v.oil_life}%`}</dd>
-          </>
-        )}
-        {v.brake_wear != null && (
-          <>
-            <dt>Brake wear</dt>
-            <dd>{`${v.brake_wear}%`}</dd>
-          </>
-        )}
-      </dl>
-      <div className="dash-section-heading">
-        <h2>Service history</h2>
-        <span className="mem-pill">{`${euro(spent)} total spent`}</span>
-      </div>
-      {records.length ? (
-        <div className="dash-list">
-          {records.map((r) => (
-            <article className="dash-row" key={r.id}>
-              <div className="dash-row-body">
-                <div className="dash-row-title">
-                  <h3>{r.service}</h3>
-                  {r.cost_cents ? <span className="mem-pill">{euro(r.cost_cents)}</span> : null}
-                </div>
-                <p>{`${r.garage_name} · ${day(r.performed_at)} · ${r.mileage.toLocaleString(loc())} km`}</p>
-                <p>{r.summary}</p>
-              </div>
-            </article>
+        <dl className="md-car-details">
+          {details.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
           ))}
+        </dl>
+      </section>
+      <section className="md-card md-car-block">
+        <h2>Important dates</h2>
+        <ul className="md-car-dates">
+          {deadlines.map(([label, due, Icon]) => {
+            const n = due ? daysTo(due) : null;
+            return (
+              <li key={label}>
+                <span className="md-car-dicon">
+                  <Icon size={17} />
+                </span>
+                <div>
+                  <small>{label}</small>
+                  <strong>{due ? day(due) : 'Not set'}</strong>
+                  {due ? (
+                    <span className={`md-car-when ${n < 0 ? 'is-late' : n <= 30 ? 'is-soon' : ''}`}>
+                      {n < 0 ? `${-n} days late` : `in ${n} days`}
+                    </span>
+                  ) : (
+                    <button className="md-link md-car-when" onClick={onEdit}>
+                      Add date
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <section className="md-card md-car-block">
+        <div className="md-car-block-head">
+          <h2>Service history</h2>
+          {spent > 0 && (
+            <span className="md-muted">
+              <span>Total spent</span> <strong>{euro(spent)}</strong>
+            </span>
+          )}
         </div>
-      ) : (
-        <p className="dash-help">No services recorded for this car yet.</p>
-      )}
-    </>
+        {records.length ? (
+          <ul className="md-car-records">
+            {records.map((r) => (
+              <li key={r.id}>
+                <span className="md-car-dicon">
+                  <WrenchIcon size={16} />
+                </span>
+                <div>
+                  <strong>{r.service}</strong>
+                  <small>
+                    <span>{day(r.performed_at)}</span>
+                    <span> • </span>
+                    <span>{r.garage_name}</span>
+                    <span> • </span>
+                    <span>{`${r.mileage.toLocaleString(loc())} km`}</span>
+                  </small>
+                  {r.summary && <p>{r.summary}</p>}
+                </div>
+                {r.cost_cents ? <span className="md-car-cost">{euro(r.cost_cents)}</span> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="md-muted md-car-none">No service records for this vehicle yet.</p>
+        )}
+      </section>
+    </div>
   );
 }
 

@@ -1664,71 +1664,70 @@ export function Dashboard() {
             <h1>Today</h1>
           </header>
         )}
-        {!OWN_HEADER.includes(selected) &&
-          !(selected === 'vehicles' && !data.vehicles.find((v) => v.id === carDetail)) && (
-            <header
-              className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
-              data-role={isGarage ? 'garage' : 'driver'}
-            >
-              <div>
-                <span className="eyebrow">Your MotoDoc</span>
-                <h1>
-                  {selected === 'overview'
-                    ? `Hello, ${user.name.split(' ')[0]}.`
-                    : nav.find((n) => n[0] === selected)?.[2] || 'No access'}
-                </h1>
-                <p>
-                  {selected === 'overview'
-                    ? isGarage
-                      ? 'A clear view of your garage, and the people who trust it.'
-                      : 'Your car care, clearly organised.'
-                    : selected === 'bookings'
-                      ? 'From your next appointment to the last repair.'
-                      : selected === 'memberships'
-                        ? 'Good things from a garage you know.'
-                        : selected === 'invoices'
-                          ? 'Your service costs, all in one place.'
-                          : selected === 'reminders'
-                            ? 'A little help remembering what’s next.'
-                            : selected === 'notifications'
-                              ? 'Every update that needs your attention, in one place.'
-                              : selected === 'plan'
-                                ? 'Free or Pro: pick what suits you.'
-                                : selected === 'recommendations'
-                                  ? 'What each of your cars needs next, and why.'
-                                  : selected === 'inspections'
-                                    ? 'Katsastus dates and reminders for your cars.'
-                                    : selected === 'assistant'
-                                      ? 'Quick answers about your car and MotoDoc, any time.'
-                                      : selected === 'refer'
-                                        ? 'Bring people you trust to MotoDoc.'
-                                        : selected === 'fuel-day'
-                                          ? 'Free fuel from MotoDoc at a partner station, one day only.'
-                                          : selected === 'marketplace'
-                                            ? 'Emergency help from nearby garages, with prices up front.'
-                                            : selected === 'team'
-                                              ? 'Who works with you, and what each person can see and do.'
-                                              : selected === 'no-access'
-                                                ? 'This part of the garage account isn’t shared with you.'
-                                                : 'Keep the details that matter together.'}
-                </p>
-              </div>
-              <span className="dash-connected">
-                <span /> Connected
-              </span>
-              {selected === 'overview' && (
-                <img
-                  className="dash-home-photo"
-                  src={
-                    isGarage
-                      ? '/landing/assets/garage-owner.webp'
-                      : '/landing/assets/care-reminder.webp'
-                  }
-                  alt=""
-                />
-              )}
-            </header>
-          )}
+        {!OWN_HEADER.includes(selected) && selected !== 'vehicles' && (
+          <header
+            className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
+            data-role={isGarage ? 'garage' : 'driver'}
+          >
+            <div>
+              <span className="eyebrow">Your MotoDoc</span>
+              <h1>
+                {selected === 'overview'
+                  ? `Hello, ${user.name.split(' ')[0]}.`
+                  : nav.find((n) => n[0] === selected)?.[2] || 'No access'}
+              </h1>
+              <p>
+                {selected === 'overview'
+                  ? isGarage
+                    ? 'A clear view of your garage, and the people who trust it.'
+                    : 'Your car care, clearly organised.'
+                  : selected === 'bookings'
+                    ? 'From your next appointment to the last repair.'
+                    : selected === 'memberships'
+                      ? 'Good things from a garage you know.'
+                      : selected === 'invoices'
+                        ? 'Your service costs, all in one place.'
+                        : selected === 'reminders'
+                          ? 'A little help remembering what’s next.'
+                          : selected === 'notifications'
+                            ? 'Every update that needs your attention, in one place.'
+                            : selected === 'plan'
+                              ? 'Free or Pro: pick what suits you.'
+                              : selected === 'recommendations'
+                                ? 'What each of your cars needs next, and why.'
+                                : selected === 'inspections'
+                                  ? 'Katsastus dates and reminders for your cars.'
+                                  : selected === 'assistant'
+                                    ? 'Quick answers about your car and MotoDoc, any time.'
+                                    : selected === 'refer'
+                                      ? 'Bring people you trust to MotoDoc.'
+                                      : selected === 'fuel-day'
+                                        ? 'Free fuel from MotoDoc at a partner station, one day only.'
+                                        : selected === 'marketplace'
+                                          ? 'Emergency help from nearby garages, with prices up front.'
+                                          : selected === 'team'
+                                            ? 'Who works with you, and what each person can see and do.'
+                                            : selected === 'no-access'
+                                              ? 'This part of the garage account isn’t shared with you.'
+                                              : 'Keep the details that matter together.'}
+              </p>
+            </div>
+            <span className="dash-connected">
+              <span /> Connected
+            </span>
+            {selected === 'overview' && (
+              <img
+                className="dash-home-photo"
+                src={
+                  isGarage
+                    ? '/landing/assets/garage-owner.webp'
+                    : '/landing/assets/care-reminder.webp'
+                }
+                alt=""
+              />
+            )}
+          </header>
+        )}
         {error && (
           <div role="alert" className="dash-error">
             {error}
