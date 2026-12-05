@@ -7,6 +7,8 @@ import {
   WarningCircleIcon,
   BellIcon,
   ChatCircleIcon,
+  EnvelopeSimpleIcon,
+  PhoneIcon,
   GaugeIcon,
   CalendarBlankIcon,
   CarIcon,
@@ -232,6 +234,7 @@ const OWN_HEADER = [
   'team',
   'services',
   'reviews',
+  'profile',
 ];
 
 const REMINDER_TYPES = [
@@ -2530,71 +2533,123 @@ export function Dashboard() {
             );
           })()}
 
-        {selected === 'profile' && (
-          <>
-            <div className="dash-section-heading">
-              <h2>Your public profile</h2>
-              <button className="button button-small" onClick={profile}>
-                Edit profile
-              </button>
-            </div>
-            <article className="dash-tile dash-profile">
-              <StorefrontIcon size={38} />
-              <Status>{data['garage/profile'].published ? 'listed' : 'draft'}</Status>
-              <h2>{data['garage/profile'].name}</h2>
-              <p>
-                {data['garage/profile'].address || 'Add your address'} ·{' '}
-                {data['garage/profile'].city || 'Add your city'}
-              </p>
-              <p>{data['garage/profile'].description || 'Tell drivers about your garage.'}</p>
-              <div className="dash-chips">
-                {data['garage/profile'].services.map((s) => (
-                  <span key={s}>{s}</span>
-                ))}
-              </div>
-              <h3>Workshop details</h3>
-              <p>
-                {[
-                  data['garage/profile'].business_id &&
-                    `Business ID ${data['garage/profile'].business_id}`,
-                  data['garage/profile'].hourly_rate && `€${data['garage/profile'].hourly_rate}/h`,
-                  data['garage/profile'].member_rate &&
-                    `Member €${data['garage/profile'].member_rate}/h`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ') || 'Add your Business ID and hourly rate.'}
-              </p>
-              <div className="dash-chips gt-specs">
-                {[
-                  data['garage/profile'].main_focus,
-                  ...(data['garage/profile'].specializations || []).filter(
-                    (k) => k !== data['garage/profile'].main_focus,
-                  ),
-                ]
-                  .filter(Boolean)
-                  .map((k) => (
-                    <span key={k}>{specLabel(k)}</span>
+        {selected === 'profile' &&
+          (() => {
+            // Workshop profile, laid out like the reference app: a details card, contact cards,
+            // then services and rates.
+            const g = data['garage/profile'];
+            const place =
+              g.city && !(g.address || '').includes(g.city)
+                ? [g.address, g.city].filter(Boolean).join(', ')
+                : g.address;
+            const specs = [
+              g.main_focus,
+              ...(g.specializations || []).filter((k) => k !== g.main_focus),
+            ].filter(Boolean);
+            const fields = [
+              ['Workshop name', g.name],
+              ['Contact person', g.mechanic_name],
+              ['Phone', g.phone],
+              ['Address', place],
+              ['Business ID (Y-tunnus)', g.business_id],
+              [
+                'Visibility',
+                g.published ? 'Listed in this MotoDoc app' : 'Draft — only you can see it',
+              ],
+            ];
+            return (
+              <div className="md-prof">
+                <header className="md-page-head">
+                  <div>
+                    <h1>Workshop profile</h1>
+                    <p>How drivers see your workshop across MotoDoc.</p>
+                  </div>
+                  <button type="button" className="md-ghost" onClick={profile}>
+                    <PencilSimpleIcon size={16} /> Edit profile
+                  </button>
+                </header>
+                <section className="md-card md-prof-main">
+                  <div className="md-prof-id">
+                    <span className="md-prof-avatar">{(g.name || '?').charAt(0)}</span>
+                    <div>
+                      <strong>{g.name}</strong>
+                      <small>
+                        <StorefrontIcon size={12} /> Garage owner
+                      </small>
+                    </div>
+                    <Status>{g.published ? 'listed' : 'draft'}</Status>
+                  </div>
+                  <dl className="md-prof-fields">
+                    {fields.map(([label, value]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value || '—'}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="md-prof-about">
+                    <dt>About the workshop</dt>
+                    <dd>{g.description || 'Tell drivers about your garage.'}</dd>
+                  </div>
+                </section>
+                <div className="md-prof-contacts">
+                  {[
+                    [EnvelopeSimpleIcon, 'Email', user.email],
+                    [PhoneIcon, 'Phone', g.phone],
+                    [MapPinIcon, 'Address', place],
+                  ].map(([Icon, label, value]) => (
+                    <div key={label} className="md-card md-prof-contact">
+                      <span>
+                        <Icon size={16} /> {label}
+                      </span>
+                      <p>{value || '—'}</p>
+                    </div>
                   ))}
+                </div>
+                <section className="md-card md-prof-rates">
+                  <div className="md-prof-rates-head">
+                    <h2>Services & rate</h2>
+                    <div>
+                      <button type="button" className="md-ghost md-small" onClick={workshop}>
+                        Edit workshop details
+                      </button>
+                      <button type="button" className="md-ghost md-small" onClick={contact}>
+                        Edit contact details
+                      </button>
+                    </div>
+                  </div>
+                  <dl className="md-prof-fields">
+                    <div>
+                      <dt>Hourly rate</dt>
+                      <dd>{g.hourly_rate ? `${g.hourly_rate} €/h` : '—'}</dd>
+                    </div>
+                    <div>
+                      <dt>Member hourly rate</dt>
+                      <dd>{g.member_rate ? `${g.member_rate} €/h` : '—'}</dd>
+                    </div>
+                    <div>
+                      <dt>Services offered</dt>
+                      <dd className="md-prof-chips">
+                        {g.services.map((x) => (
+                          <span key={x}>{x}</span>
+                        ))}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Specialisations</dt>
+                      <dd className="md-prof-chips">
+                        {specs.length ? specs.map((k) => <span key={k}>{specLabel(k)}</span>) : '—'}
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="md-prof-note">
+                    Listing your profile makes it visible to drivers. They can book free hours
+                    inside your opening hours, which you set on the Overview page.
+                  </p>
+                </section>
               </div>
-              <button className="dash-text-button" onClick={workshop}>
-                Edit workshop details
-              </button>
-              <h3>Contact details</h3>
-              <p>
-                {[data['garage/profile'].mechanic_name, data['garage/profile'].phone]
-                  .filter(Boolean)
-                  .join(' · ') || 'Add a phone number and the mechanic drivers will meet.'}
-              </p>
-              <button className="dash-text-button" onClick={contact}>
-                Edit contact details
-              </button>
-              <p className="dash-help">
-                Listing your profile makes it visible to drivers. They can book free hours inside
-                your opening hours, which you set on the Overview page.
-              </p>
-            </article>
-          </>
-        )}
+            );
+          })()}
 
         {selected === 'bookings' &&
           (() => {

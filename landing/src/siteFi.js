@@ -3595,6 +3595,7 @@ export const fiStrings = {
   Basic: 'Perus',
   'Asked for a refund of': 'Pyysi hyvitystä',
   'won’t renew': 'ei uusiudu',
+  'Services offered': 'Tarjotut palvelut',
 };
 
 export const fiGlossary = [
