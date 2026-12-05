@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CopyIcon,
+  MagnifyingGlassIcon,
   PlusIcon,
   PrinterIcon,
-  ReceiptIcon,
   TrashIcon,
   XIcon,
 } from '@phosphor-icons/react';
@@ -700,7 +700,7 @@ export function InvoiceDetail({ invoice: i, isGarage, onClose, onChanged, online
   );
 }
 
-export function InvoicesPanel({ invoices, bookings, isGarage, reload }) {
+export function InvoicesPanel({ invoices, bookings, isGarage, reload, payLater }) {
   const [tab, setTab] = useState('all');
   const [query, setQuery] = useState('');
   const [openId, setOpenId] = useState('');
@@ -725,29 +725,6 @@ export function InvoicesPanel({ invoices, bookings, isGarage, reload }) {
     }
   }, [isGarage]);
   const open = invoices.filter((i) => ['unpaid', 'overdue'].includes(i.state));
-  const year = String(new Date().getFullYear());
-  const tiles = isGarage
-    ? [
-        ['Total invoices', invoices.length],
-        ['Pending', open.length],
-        ['Paid', invoices.filter((i) => i.state === 'paid').length],
-        ['Overdue', invoices.filter((i) => i.state === 'overdue').length],
-      ]
-    : [
-        ['To pay', money(open.reduce((s, i) => s + i.totals.total, 0))],
-        [
-          'Open',
-          `${open.length} open · ${invoices.filter((i) => i.state === 'overdue').length} overdue`,
-        ],
-        [
-          'Paid this year',
-          money(
-            invoices
-              .filter((i) => i.state === 'paid' && (i.paid_at || i.created_at).startsWith(year))
-              .reduce((s, i) => s + i.totals.total, 0),
-          ),
-        ],
-      ];
   const list = invoices
     .filter((i) => (tab === 'open' ? open.includes(i) : tab === 'paid' ? i.state === 'paid' : true))
     .filter((i) =>
@@ -759,13 +736,40 @@ export function InvoicesPanel({ invoices, bookings, isGarage, reload }) {
     (b) => b.status === 'completed' && !invoices.some((i) => i.booking_id === b.id),
   );
   const current = invoices.find((i) => i.id === openId);
+  const [page, setPage] = useState('invoices');
   return (
-    <>
-      <div className="dash-section-heading">
-        <h2>{isGarage ? 'Invoicing' : 'Invoices'}</h2>
+    <div className="md-invoices">
+      {!isGarage && payLater && (
+        <nav className="md-pill-tabs" aria-label="Invoices and pay later">
+          {[
+            ['invoices', 'Invoices'],
+            ['later', 'Pay later'],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={page === key}
+              className={page === key ? 'active' : ''}
+              onClick={() => setPage(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      )}
+      <div className="md-page-head">
+        <div>
+          <h1>{isGarage ? 'Invoicing' : 'My invoices'}</h1>
+          <p>
+            {isGarage
+              ? 'Bill completed jobs and keep track of payments.'
+              : 'Invoices from your garages.'}
+          </p>
+        </div>
         {isGarage && (
           <button
-            className="button button-small"
+            type="button"
+            className="md-primary"
             disabled={!invoiceable.length}
             title={
               invoiceable.length
@@ -774,80 +778,117 @@ export function InvoicesPanel({ invoices, bookings, isGarage, reload }) {
             }
             onClick={() => setCreating(true)}
           >
-            New invoice <PlusIcon size={16} />
+            <PlusIcon size={16} weight="bold" /> New invoice
           </button>
         )}
       </div>
-      <div className="dash-stats">
-        {tiles.map(([label, value]) => (
-          <article key={label}>
-            <p>{label}</p>
-            <strong>{value}</strong>
-          </article>
-        ))}
-      </div>
-      <div className="inv-toolbar">
-        <div className="inv-tabs" role="tablist">
-          {[
-            ['all', 'All'],
-            ['open', isGarage ? 'Pending' : 'To pay'],
-            ['paid', 'Paid'],
-          ].map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={tab === key}
-              onClick={() => setTab(key)}
-            >
-              {label}
-              {key === 'open' && open.length > 0 && (
-                <span className="inv-count">{open.length}</span>
-              )}
-            </button>
-          ))}
-        </div>
-        {invoices.length > 6 && (
-          <input
-            type="search"
-            className="inv-search"
-            placeholder="Search invoice, name or plate…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        )}
-      </div>
-      {list.length ? (
-        <div className="dash-list">
-          {list.map((i) => (
-            <button
-              type="button"
-              className="dash-row inv-row-button"
-              key={i.id}
-              onClick={() => setOpenId(i.id)}
-            >
-              <div className="dash-row-icon">
-                <ReceiptIcon size={24} />
-              </div>
-              <div className="dash-row-body">
-                <div className="dash-row-title">
-                  <h3>{isGarage ? i.driver_name : i.garage_name}</h3>
-                  <InvoiceStatus invoice={i} />
-                </div>
-                <p>{`${i.number} · ${i.registration} · ${i.state === 'paid' ? `Paid ${day(i.paid_at || i.created_at)}` : `Due ${day(i.due_date)}`}`}</p>
-              </div>
-              <strong>{money(i.totals.total)}</strong>
-            </button>
-          ))}
-        </div>
+      {page === 'later' && !isGarage ? (
+        payLater
       ) : (
-        <p className="dash-help">
-          {tab === 'open'
-            ? 'You’re all paid up. New invoices from your garage show up here.'
-            : isGarage
-              ? 'No invoices yet. Complete a job, then create its invoice here.'
-              : 'No invoices yet. When a garage bills you through MotoDoc, the invoice shows up here.'}
-        </p>
+        <section className="md-table-card">
+          <div className="md-table-head">
+            <h2>Invoice details</h2>
+            <div className="md-table-tools">
+              <div className="md-chips" role="group" aria-label="Filter invoices">
+                {[
+                  ['all', 'All'],
+                  ['open', isGarage ? 'Pending' : 'To pay'],
+                  ['paid', 'Paid'],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={tab === key}
+                    className={tab === key ? 'active' : ''}
+                    onClick={() => setTab(key)}
+                  >
+                    {key === 'open' && open.length ? `${label} (${open.length})` : label}
+                  </button>
+                ))}
+              </div>
+              <label className="md-search">
+                <MagnifyingGlassIcon size={16} aria-hidden="true" />
+                <input
+                  type="search"
+                  placeholder="Search invoice, name or plate…"
+                  aria-label="Search invoices"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+            </div>
+          </div>
+          {list.length ? (
+            <div className="md-table-scroll">
+              <table className="md-table">
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    <th>{isGarage ? 'Customer' : 'Garage'}</th>
+                    <th>Vehicle</th>
+                    <th>Amount</th>
+                    <th>Due date</th>
+                    <th>Status</th>
+                    <th>
+                      <span className="md-sr">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((i) => (
+                    <tr key={i.id} onClick={() => setOpenId(i.id)}>
+                      <td>
+                        <strong>{i.number}</strong>
+                        <small>{day(i.created_at)}</small>
+                      </td>
+                      <td>{isGarage ? i.driver_name : i.garage_name}</td>
+                      <td>{i.registration || '—'}</td>
+                      <td className="md-td-sum">{money(i.totals.total)}</td>
+                      <td className="md-td-muted">{i.due_date ? day(i.due_date) : '—'}</td>
+                      <td>
+                        <InvoiceStatus invoice={i} />
+                      </td>
+                      <td className="md-td-actions">
+                        {!isGarage && open.includes(i) && (
+                          <button
+                            type="button"
+                            className="md-pay"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenId(i.id);
+                            }}
+                          >
+                            Pay now
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="md-view"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenId(i.id);
+                          }}
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="md-table-empty">
+              {query
+                ? 'No invoices match your search.'
+                : tab === 'open'
+                  ? 'You’re all paid up. New invoices from your garage show up here.'
+                  : isGarage
+                    ? 'No invoices yet. Complete a job, then create its invoice here.'
+                    : 'No invoices yet. When a garage bills you through MotoDoc, the invoice shows up here.'}
+            </p>
+          )}
+        </section>
       )}
       {creating && (
         <InvoiceForm
@@ -866,6 +907,6 @@ export function InvoicesPanel({ invoices, bookings, isGarage, reload }) {
           onChanged={reload}
         />
       )}
-    </>
+    </div>
   );
 }

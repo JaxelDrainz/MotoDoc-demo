@@ -3434,6 +3434,14 @@ export const fiStrings = {
   'Back to conversations': 'Takaisin keskusteluihin',
   'Your message could not be sent. Try again.': 'Viestiä ei voitu lähettää. Yritä uudelleen.',
   'You: {x}': 'Sinä: {x}',
+  'My invoices': 'Omat laskut',
+  'Invoices from your garages.': 'Laskut korjaamoiltasi.',
+  'Bill completed jobs and keep track of payments.': 'Laskuta valmiit työt ja seuraa maksuja.',
+  'Invoice details': 'Laskutiedot',
+  Actions: 'Toiminnot',
+  'Search invoices': 'Hae laskuja',
+  'No invoices match your search.': 'Haullasi ei löytynyt laskuja.',
+  'To pay ({x})': 'Maksettavana ({x})',
 };
 
 export const fiGlossary = [

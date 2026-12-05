@@ -1647,7 +1647,7 @@ export function Dashboard() {
             <h1>Today</h1>
           </header>
         )}
-        {!['overview', 'bookings', 'messages'].includes(selected) && (
+        {!['overview', 'bookings', 'messages', 'invoices'].includes(selected) && (
           <header
             className={`dash-page-header${selected === 'overview' ? ' is-home' : ''}`}
             data-role={isGarage ? 'garage' : 'driver'}
@@ -2704,9 +2704,9 @@ export function Dashboard() {
             bookings={data.bookings}
             isGarage={isGarage}
             reload={reload}
+            payLater={<PayLaterCard invoices={data.invoices} />}
           />
         )}
-        {selected === 'invoices' && !isGarage && <PayLaterCard invoices={data.invoices} />}
         {selected === 'plan' && <PlanPanel open={open} />}
         {selected === 'recommendations' && <RecommendationsPanel navigate={navigate} />}
         {selected === 'inspections' && <InspectionsPanel open={open} />}

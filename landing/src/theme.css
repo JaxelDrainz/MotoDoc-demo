@@ -1759,3 +1759,253 @@ a:focus-visible {
   border-color: #2a332b;
   background: #0f1410;
 }
+
+/* ===== Invoices page, like the reference app =====
+   Invoices / Pay later switch on top, a title, then one white box holding search, filters and
+   a table of invoices with a green "Pay now" for open ones. */
+.md-pill-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 24px;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: #f6f7f9;
+}
+.md-pill-tabs button {
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.md-pill-tabs button:hover {
+  color: var(--ink);
+}
+.md-pill-tabs button.active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+.md-primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.md-table-card {
+  overflow: hidden;
+  border: 1px solid #e7ebee;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+.md-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e7ebee;
+}
+.md-table-head h2 {
+  margin: 0;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.md-table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.md-table-tools .md-chips {
+  margin: 0;
+}
+.md-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+}
+.md-search svg {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+}
+.md-search input {
+  width: 256px;
+  max-width: 100%;
+  padding: 8px 12px 8px 36px;
+  border: 1px solid #e7ebee;
+  border-radius: 16px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+.md-search input:focus {
+  outline: 2px solid #1a9e51;
+  outline-offset: -1px;
+}
+.md-table-scroll {
+  overflow-x: auto;
+}
+.md-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: var(--ink);
+}
+.md-table th {
+  padding: 12px 20px;
+  border-bottom: 1px solid #e7ebee;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.md-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e7ebee;
+  vertical-align: middle;
+}
+.md-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.md-table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.md-table tbody tr:hover {
+  background: rgb(246 247 249 / 0.6);
+}
+.md-table td strong {
+  display: block;
+  font-weight: 500;
+}
+.md-table td small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.md-td-sum {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.md-td-muted {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.md-td-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.md-td-actions button {
+  margin-left: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+.md-pay {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: #1a9e51;
+  color: #fff;
+  font-weight: 600 !important;
+}
+.md-pay:hover {
+  background: #158a46;
+}
+.md-view {
+  padding: 6px 12px;
+  border: 1px solid #e7ebee;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 500 !important;
+}
+.md-view:hover {
+  background: #f6f7f9;
+}
+.md-table .dash-status,
+.md-bookings .dash-status {
+  white-space: nowrap;
+}
+.md-table .dash-status {
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #fef3c7;
+  color: #92400e;
+}
+.md-table .dash-status.kind-completed {
+  background: #ebf9f1;
+  color: #1a9e51;
+}
+.md-table .dash-status.kind-overdue {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.md-table .dash-status.kind-cancelled {
+  background: #e7ebee;
+  color: #65758b;
+}
+.md-table-empty {
+  margin: 0;
+  padding: 32px 20px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--muted);
+}
+.md-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .md-search,
+  .md-search input {
+    width: 100%;
+  }
+  .md-table-tools {
+    width: 100%;
+  }
+}
+:root[data-theme='dark'] .md-table-card {
+  border-color: #2a332b;
+  background: #171d18;
+}
+:root[data-theme='dark'] :is(.md-table-head, .md-table th, .md-table td) {
+  border-color: #2a332b;
+}
+:root[data-theme='dark'] .md-table tbody tr:hover {
+  background: #1f2620;
+}
+:root[data-theme='dark'] .md-pill-tabs {
+  background: #1f2620;
+}
+:root[data-theme='dark'] .md-pill-tabs button.active {
+  background: #2a332b;
+}
+:root[data-theme='dark'] :is(.md-search input, .md-view) {
+  border-color: #2a332b;
+  background: #0f1410;
+}
