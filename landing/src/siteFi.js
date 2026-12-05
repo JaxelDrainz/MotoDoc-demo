@@ -177,6 +177,7 @@ Jos haluat kopion tiedoistasi tai tilisi poistettavaksi, katso [tietosuojaselost
 export const fiStrings = {
   'Plan service': 'Suunnittele huolto',
   'in {x} days': '{x} päivän päästä',
+  'You keep ({x}%)': 'Sinulle jää ({x} %)',
   '{x} booking requests': '{x} varauspyyntöä',
   '{x} cars': '{x} autoa',
   '{x} services': '{x} huoltoa',
@@ -3580,6 +3581,20 @@ export const fiStrings = {
   'No services yet. Add your first one.': 'Ei vielä palveluita. Lisää ensimmäinen.',
   'What drivers say about your garage. Replies are public.':
     'Mitä kuljettajat sanovat korjaamostasi. Vastaukset ovat julkisia.',
+  'Live since': 'Käytössä alkaen',
+  'The plan you offer, who has joined, and the member price drivers see on your profile.':
+    'Tarjoamasi jäsenyys, ketkä ovat liittyneet ja jäsenhinta, jonka kuljettajat näkevät profiilissasi.',
+  'MotoDoc Membership': 'MotoDoc-jäsenyys',
+  '/ year · auto-renews': '/ vuosi · uusiutuu automaattisesti',
+  Standard: 'Normaali',
+  member: 'jäsen',
+  members: 'jäsentä',
+  'on your plan': 'omassa jäsenyydessäsi',
+  'Last update sent': 'Viimeisin tiedote lähetetty',
+  '3 instalments': '3 erää',
+  Basic: 'Perus',
+  'Asked for a refund of': 'Pyysi hyvitystä',
+  'won’t renew': 'ei uusiudu',
 };
 
 export const fiGlossary = [

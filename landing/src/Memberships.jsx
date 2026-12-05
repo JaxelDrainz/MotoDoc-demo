@@ -7,6 +7,11 @@ import {
   CrownIcon,
   GiftIcon,
   PaperPlaneTiltIcon,
+  PencilSimpleIcon,
+  PercentIcon,
+  SparkleIcon,
+  TrendUpIcon,
+  UsersIcon,
   ThumbsUpIcon,
 } from '@phosphor-icons/react';
 import { api } from './api.js';
@@ -70,10 +75,31 @@ function stateNote(m) {
 }
 
 function garageNote(m) {
-  if (m.state === 'refunded') return `Asked for a refund of ${euro(m.refund_cents)}.`;
-  if (m.state === 'ended') return `Ended ${longDate(m.ended_at || m.renews_at)}.`;
-  if (m.state === 'ends') return `Ends ${longDate(m.renews_at)}, won’t renew.`;
-  return `Renews ${longDate(m.renews_at)}`;
+  if (m.state === 'refunded')
+    return (
+      <>
+        <span>Asked for a refund of</span> <span>{euro(m.refund_cents)}</span>
+      </>
+    );
+  if (m.state === 'ended')
+    return (
+      <>
+        <span>Ended</span> <span>{longDate(m.ended_at || m.renews_at)}</span>
+      </>
+    );
+  if (m.state === 'ends')
+    return (
+      <>
+        <span>Ends</span> <span>{longDate(m.renews_at)}</span>
+        {', '}
+        <span>won’t renew</span>
+      </>
+    );
+  return (
+    <>
+      <span>Renews</span> <span>{longDate(m.renews_at)}</span>
+    </>
+  );
 }
 
 export function DriverMemberships({ data, open, navigate, reload }) {
@@ -390,20 +416,28 @@ export function GarageMemberships({ data, open, user }) {
   if (!info) return <Loading label="Loading your membership…" />;
   if (!info.launched_at)
     return (
-      <article className="dash-tile dash-launch">
-        <GiftIcon size={28} />
-        <div>
-          <h2>Turn your regulars into members.</h2>
-          <p>Lock in customers for a year. Get paid for loyalty you already earn.</p>
-        </div>
-        {user.garageRole === 'owner' ? (
-          <a className="button button-small" href="/onboarding/membership">
-            Set up your membership <ArrowRightIcon size={16} />
-          </a>
-        ) : (
-          <p className="dash-help">Ask the garage owner to set up your membership.</p>
-        )}
-      </article>
+      <div className="md-memg">
+        <header className="md-page-head">
+          <div>
+            <h1>Memberships</h1>
+            <p>Good things from a garage you know.</p>
+          </div>
+        </header>
+        <article className="dash-tile dash-launch">
+          <GiftIcon size={28} />
+          <div>
+            <h2>Turn your regulars into members.</h2>
+            <p>Lock in customers for a year. Get paid for loyalty you already earn.</p>
+          </div>
+          {user.garageRole === 'owner' ? (
+            <a className="button button-small" href="/onboarding/membership">
+              Set up your membership <ArrowRightIcon size={16} />
+            </a>
+          ) : (
+            <p className="dash-help">Ask the garage owner to set up your membership.</p>
+          )}
+        </article>
+      </div>
     );
 
   const owner = user.garageRole === 'owner';
@@ -568,25 +602,37 @@ export function GarageMemberships({ data, open, user }) {
       },
     });
 
+  const keep = 100 - (info.stats.share ?? 30);
+  const stats = [
+    [UsersIcon, 'Subscribers', info.stats.subscribers],
+    [CrownIcon, 'Yearly price', euro(plan.price_cents)],
+    [PercentIcon, `You keep (${keep}%)`, euro(Math.round((plan.price_cents * keep) / 100))],
+    [TrendUpIcon, 'Yearly income', euro(info.stats.keep_cents)],
+  ];
   return (
-    <>
-      <article className="dash-tile mem-live">
+    <div className="md-memg">
+      <header className="md-page-head">
         <div>
-          <span className="eyebrow">{`LIVE SINCE ${longDate(info.launched_at).toUpperCase()}`}</span>
-          <h2>Your membership</h2>
+          <p className="md-memg-live">
+            <span>Live since</span> <span>{longDate(info.launched_at)}</span>
+          </p>
+          <h1>Your membership</h1>
+          <p>
+            The plan you offer, who has joined, and the member price drivers see on your profile.
+          </p>
         </div>
-        <div className="mem-buttons">
-          <button className="button button-small" onClick={editPlan}>
-            Edit plan
+        <div className="md-memg-buttons">
+          <button type="button" className="md-ghost" onClick={editPlan}>
+            <PencilSimpleIcon size={16} /> Edit plan
           </button>
           {owner && (
-            <button className="dash-text-button" onClick={custom}>
-              Ask for a custom plan
+            <button type="button" className="md-primary" onClick={custom}>
+              <SparkleIcon size={16} /> Ask for a custom plan
             </button>
           )}
         </div>
-      </article>
-      <article className={`dash-tile mem-offering${info.offering ? ' on' : ''}`}>
+      </header>
+      <section className={`md-card md-memg-offer${info.offering ? ' on' : ''}`}>
         <div>
           <h3>Offer memberships to drivers</h3>
           <p>
@@ -596,6 +642,7 @@ export function GarageMemberships({ data, open, user }) {
           </p>
         </div>
         <button
+          type="button"
           role="switch"
           aria-checked={info.offering}
           className="mem-switch"
@@ -604,72 +651,103 @@ export function GarageMemberships({ data, open, user }) {
         >
           <span />
         </button>
-      </article>
-      <div className="dash-stats mem-stats">
-        {[
-          ['Subscribers', info.stats.subscribers],
-          ['Yearly price', euro(plan.price_cents)],
-          [
-            `You keep (${100 - (info.stats.share ?? 30)}%)`,
-            euro(Math.round((plan.price_cents * (100 - (info.stats.share ?? 30))) / 100)),
-          ],
-          ['Yearly income', euro(info.stats.keep_cents)],
-        ].map(([label, value]) => (
-          <article key={label}>
-            <p>{label}</p>
+      </section>
+      <div className="md-gh-stats">
+        {stats.map(([Icon, label, value]) => (
+          <div key={label} className="md-card md-gh-stat">
+            <span className="md-gh-stat-top">
+              <span className="md-gh-aicon is-small">
+                <Icon size={16} />
+              </span>
+              <span>{label}</span>
+            </span>
             <strong>{value}</strong>
-          </article>
+          </div>
         ))}
       </div>
-      <article className="dash-tile mem-plan-card">
-        <span className="eyebrow">Garage membership</span>
-        <h3>Your plan</h3>
-        <strong className="mem-plan-price">{`${euro(plan.price_cents)} / year · auto-renews`}</strong>
-        <h4>Always included</h4>
-        <Benefits items={[...BASIC_BENEFITS, ...FULL_EXTRAS]} />
-        <h4>Plus from your workshop</h4>
-        <Benefits items={[]} extra={lines(plan.benefits)} />
-        <h4>Your hourly rates</h4>
-        <p>
-          {`Standard ${info.hourly_rate ? euro(info.hourly_rate * 100) : '—'}/h · Member ${info.member_rate ? euro(info.member_rate * 100) : '—'}/h`}
-        </p>
-      </article>
-      <div className="dash-section-heading">
-        <h2>Subscribers</h2>
-        <button className="dash-secondary" onClick={update} disabled={!live.length}>
-          <PaperPlaneTiltIcon size={16} /> Send members an update
-        </button>
-      </div>
-      <p className="dash-help">
-        {`${info.stats.subscribers} ${info.stats.subscribers === 1 ? 'member' : 'members'} · ${info.stats.on_plan} on your plan`}
-        {info.last_update
-          ? ` · Last update sent ${longDate(info.last_update.sent_at)} to ${info.last_update.recipients}`
-          : ''}
-      </p>
-      {members.length ? (
-        <div className="dash-list">
-          {members.map((m) => (
-            <article className="dash-row" key={m.id}>
-              <div className="dash-row-body">
-                <div className="dash-row-title">
-                  <h3>{m.driver_name}</h3>
-                  <span className="mem-pill">
-                    {m.plan_kind === 'basic' ? 'Basic' : 'Your plan'}
+      <div className="md-memg-grid">
+        <section className="md-card md-memg-plan">
+          <div className="md-memg-plan-head">
+            <small>MotoDoc Membership</small>
+            <h2>Your plan</h2>
+            <p>
+              <span>{euro(plan.price_cents)}</span> <span>/ year · auto-renews</span>
+            </p>
+          </div>
+          <div className="md-memg-plan-body">
+            <h4 className="md-rem-label">Always included</h4>
+            <Benefits items={[...BASIC_BENEFITS, ...FULL_EXTRAS]} />
+            <h4 className="md-rem-label md-memg-sep">Plus from your workshop</h4>
+            <Benefits items={[]} extra={lines(plan.benefits)} />
+            <div className="md-memg-rates">
+              <strong>Your hourly rates</strong>
+              <p>
+                <span>Standard</span>{' '}
+                <span>{info.hourly_rate ? `${euro(info.hourly_rate * 100)}/h` : '—'}</span>
+                {' · '}
+                <span>Member</span>{' '}
+                <span>{info.member_rate ? `${euro(info.member_rate * 100)}/h` : '—'}</span>
+              </p>
+            </div>
+          </div>
+        </section>
+        <section className="md-card md-memg-subs">
+          <div className="md-memg-subs-head">
+            <h2>Subscribers</h2>
+            <button
+              type="button"
+              className="md-ghost md-small"
+              onClick={update}
+              disabled={!live.length}
+            >
+              <PaperPlaneTiltIcon size={14} /> Send members an update
+            </button>
+          </div>
+          <p className="md-memg-subs-note">
+            <span>{`${info.stats.subscribers}`}</span>{' '}
+            <span>{info.stats.subscribers === 1 ? 'member' : 'members'}</span>
+            {' · '}
+            <span>{`${info.stats.on_plan}`}</span> <span>on your plan</span>
+            {info.last_update && (
+              <>
+                {' · '}
+                <span>Last update sent</span> <span>{longDate(info.last_update.sent_at)}</span>
+              </>
+            )}
+          </p>
+          {members.length ? (
+            <ul className="md-memg-list">
+              {members.map((m) => (
+                <li key={m.id}>
+                  <span className="md-rev-avatar">{(m.driver_name || '?').charAt(0)}</span>
+                  <div>
+                    <strong>{m.driver_name}</strong>
+                    <small>{m.vehicles.map(carName).join(', ')}</small>
+                    <small>
+                      <span>Member since</span> <span>{monthYear(m.member_since)}</span>
+                      {' · '}
+                      <span>{m.billing === 'instalments' ? '3 instalments' : 'Yearly'}</span>
+                      {' · '}
+                      <span>{euro(m.price_cents)}</span>
+                    </small>
+                    <small>{garageNote(m)}</small>
+                  </div>
+                  <span className="md-memg-pills">
+                    <span className="md-svc-pill">
+                      {m.plan_kind === 'basic' ? 'Basic' : 'Your plan'}
+                    </span>
+                    <Status>{m.state}</Status>
                   </span>
-                  <Status>{m.state}</Status>
-                </div>
-                <p>{m.vehicles.map(carName).join(', ')}</p>
-                <p>
-                  {`Member since ${monthYear(m.member_since)} · ${m.billing === 'instalments' ? '3 instalments' : 'Yearly'} · ${euro(m.price_cents)}`}
-                </p>
-                <p>{garageNote(m)}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="dash-help">No members yet — we’ll tell you the moment someone joins.</p>
-      )}
-    </>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="md-memg-empty">
+              No members yet — we’ll tell you the moment someone joins.
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }

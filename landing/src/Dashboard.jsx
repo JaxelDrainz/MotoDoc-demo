@@ -233,6 +233,7 @@ const OWN_HEADER = [
   'services',
   'reviews',
 ];
+
 const REMINDER_TYPES = [
   ['oil', 'Oil change'],
   ['tyres', 'Tyre change'],
@@ -1675,6 +1676,7 @@ export function Dashboard() {
         )}
         {!OWN_HEADER.includes(selected) &&
           !(selected === 'marketplace' && !isGarage) &&
+          !(selected === 'memberships' && isGarage) &&
           !(selected === 'customers' && data.customers?.length > 0) &&
           selected !== 'vehicles' && (
             <header
