@@ -1757,6 +1757,8 @@ export function Dashboard() {
                 navigate={navigate}
                 feed={notificationFeed}
                 onSchedule={scheduleForCustomer}
+                onProfile={data['garage/profile'] ? profile : null}
+                isOwner={!isStaff}
               />
             )}
             {!isGarage &&
@@ -2034,87 +2036,6 @@ export function Dashboard() {
                   </>
                 );
               })()}
-            {isGarage && (
-              <>
-                <div className="dash-stats">
-                  {[
-                    [CalendarBlankIcon, 'Upcoming bookings', data.overview.upcoming],
-                    [CheckCircleIcon, 'Services completed', data.overview.completed],
-                    isGarage && !allowed('invoicing')
-                      ? allowed('customers')
-                        ? [UsersIcon, 'Customers', data.customers.length]
-                        : [ChatCircleIcon, 'Messages', data.messages.length]
-                      : [
-                          ReceiptIcon,
-                          isGarage ? 'Awaiting payment' : 'Outstanding invoices',
-                          euro(data.overview.invoiceTotals.unpaid),
-                        ],
-                  ].map(([Icon, label, value]) => (
-                    <article key={label}>
-                      <Icon size={23} />
-                      <p>{label}</p>
-                      <strong>{value}</strong>
-                    </article>
-                  ))}
-                </div>
-                <div className="dash-section-heading">
-                  <h2>Your bookings</h2>
-                  <button className="dash-text-button" onClick={() => navigate('bookings')}>
-                    View all <ArrowRightIcon size={16} />
-                  </button>
-                </div>
-                {data.overview.recentBookings.length ? (
-                  rows(data.overview.recentBookings)
-                ) : (
-                  <Empty
-                    icon={CalendarBlankIcon}
-                    title={
-                      isGarage ? 'Ready for your first booking' : 'Let’s get your car connected'
-                    }
-                    action={
-                      <button
-                        className="button button-small"
-                        onClick={() =>
-                          isGarage
-                            ? profile()
-                            : data.vehicles.length
-                              ? navigate('garages')
-                              : changeVehicle()
-                        }
-                      >
-                        {isGarage
-                          ? 'Set up your garage'
-                          : data.vehicles.length
-                            ? 'Find a garage'
-                            : 'Add your first vehicle'}{' '}
-                        <ArrowRightIcon size={16} />
-                      </button>
-                    }
-                  >
-                    {isGarage
-                      ? 'Complete your garage profile and list your services so drivers can find you.'
-                      : 'Add your vehicle, find a garage, and book your next service.'}
-                  </Empty>
-                )}
-                <div className="dash-overview-note">
-                  <WrenchIcon size={25} />
-                  <div>
-                    <h3>
-                      {isGarage
-                        ? 'More time for what you do best.'
-                        : 'A familiar face for every service.'}
-                    </h3>
-                    <p>
-                      {isGarage && !allowed('invoicing')
-                        ? 'Your jobs, customers and messages, all in one place.'
-                        : isGarage
-                          ? `Payments recorded as received: ${euro(data.overview.invoiceTotals.paid)}. These are your recorded payments, not processed transactions.`
-                          : 'Bookings, records, and reminders stay together in your MotoDoc account.'}
-                    </p>
-                  </div>
-                </div>
-              </>
-            )}
           </>
         )}
 

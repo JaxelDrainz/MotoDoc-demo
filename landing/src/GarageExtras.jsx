@@ -1,6 +1,22 @@
 import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useState } from 'react';
-import { StarIcon } from '@phosphor-icons/react';
+import {
+  BellIcon,
+  BuildingsIcon,
+  CalendarCheckIcon,
+  CalendarPlusIcon,
+  CarIcon,
+  ChatCircleIcon,
+  CheckCircleIcon,
+  ClipboardTextIcon,
+  ClockIcon,
+  FileTextIcon,
+  PencilSimpleIcon,
+  StarIcon,
+  TrendUpIcon,
+  UsersIcon,
+  WarningCircleIcon,
+} from '@phosphor-icons/react';
 import { api } from './api.js';
 import { Status } from './DashParts.jsx';
 import { toast } from './Toasts.jsx';
@@ -417,7 +433,9 @@ const clock = (value) =>
     timeZone: 'Europe/Helsinki',
   });
 
-export function GarageHome({ data, allowed, navigate, feed, onSchedule }) {
+// Garage home, laid out like the reference app: the garage card, quick actions, four counts,
+// what needs attention, then upcoming appointments beside recent activity.
+export function GarageHome({ data, allowed, navigate, feed, onSchedule, onProfile, isOwner }) {
   const [toReply, setToReply] = useState(0);
   const canCustomers = allowed('customers');
   useEffect(() => {
@@ -427,121 +445,283 @@ export function GarageHome({ data, allowed, navigate, feed, onSchedule }) {
       .catch(() => {});
   }, [canCustomers]);
   const bookings = data.bookings || [];
+  const g = data['garage/profile'];
+  const garageName = g?.name || bookings[0]?.garage_name || '';
+  const garageAddress = g
+    ? g.address && g.city && g.address.includes(g.city)
+      ? g.address
+      : [g.address, g.city].filter(Boolean).join(', ')
+    : '';
   const requests = bookings.filter((b) => b.status === 'pending' && b.requested_by !== 'garage');
   const ready = bookings.filter((b) => b.status === 'confirmed' && b.stage === 'ready_for_pickup');
   const overdue = (data.invoices || []).filter((i) => i.state === 'overdue');
   const unread = (feed.items || []).filter((i) => i.type === 'reply-reminder').length;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  // [target, title, detail, icon, button]
   const items = [
     allowed('bookings') &&
       requests.length > 0 && [
         'bookings',
-        `${plural(requests.length, 'booking request', 'booking requests')} to answer`,
-        true,
+        'New booking awaiting confirmation',
+        plural(requests.length, 'booking request', 'booking requests'),
+        CalendarCheckIcon,
+        'Review',
       ],
     allowed('jobs') &&
       ready.length > 0 && [
         'jobs',
-        `${plural(ready.length, 'car', 'cars')} ready for pickup`,
-        false,
+        'Cars ready for pickup',
+        plural(ready.length, 'car', 'cars'),
+        CarIcon,
+        'View',
       ],
     allowed('invoicing') &&
       overdue.length > 0 && [
         'invoices',
-        `${plural(overdue.length, 'overdue invoice', 'overdue invoices')}`,
-        true,
+        'Overdue invoices',
+        plural(overdue.length, 'overdue invoice', 'overdue invoices'),
+        FileTextIcon,
+        'View',
       ],
     allowed('jobs') &&
       unread > 0 && [
         'messages',
-        `${plural(unread, 'message', 'messages')} waiting for your reply`,
-        false,
+        'Messages waiting for your reply',
+        plural(unread, 'message', 'messages'),
+        ChatCircleIcon,
+        'Reply',
       ],
     toReply > 0 && [
       'reviews',
-      `${plural(toReply, 'review', 'reviews')} waiting for your reply`,
-      false,
+      'Reviews waiting for your reply',
+      plural(toReply, 'review', 'reviews'),
+      StarIcon,
+      'Reply',
     ],
   ].filter(Boolean);
-  const today = helsinkiDay(Date.now());
-  const todays = bookings
+  const now = Date.now();
+  const upcoming = bookings
     .filter(
-      (b) => ['pending', 'confirmed'].includes(b.status) && helsinkiDay(iso(b.starts_at)) === today,
+      (b) => ['pending', 'confirmed'].includes(b.status) && Date.parse(iso(b.starts_at)) >= now,
     )
-    .sort((a, b) => Date.parse(iso(a.starts_at)) - Date.parse(iso(b.starts_at)));
+    .sort((a, b) => Date.parse(iso(a.starts_at)) - Date.parse(iso(b.starts_at)))
+    .slice(0, 5);
+  const today = helsinkiDay(now);
+  const inDays = (value) => {
+    const d = Math.round(
+      (Date.parse(`${helsinkiDay(iso(value))}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) /
+        86400000,
+    );
+    return d <= 0 ? 'Today' : d === 1 ? 'Tomorrow' : `in ${d} days`;
+  };
   const actions = [
-    allowed('bookings') && ['Schedule an appointment', onSchedule],
-    allowed('invoicing') && ['Create an invoice', () => navigate('invoices')],
-    allowed('jobs') && ['Message a customer', () => navigate('messages')],
-    allowed('customers') && ['Find a customer', () => navigate('customers')],
-  ].filter(Boolean);
+    allowed('bookings') && [
+      'Review requests',
+      'Approve incoming bookings and changes',
+      CalendarCheckIcon,
+      () => navigate('bookings'),
+    ],
+    allowed('bookings') && [
+      'Schedule an appointment',
+      'Book a customer in yourself',
+      CalendarPlusIcon,
+      onSchedule,
+    ],
+    allowed('invoicing') && [
+      'Create invoice',
+      'Issue bills for finished jobs',
+      FileTextIcon,
+      () => navigate('invoices'),
+    ],
+    isOwner && [
+      'Manage team',
+      'Invite staff and set access levels',
+      UsersIcon,
+      () => navigate('team'),
+    ],
+    allowed('services') &&
+      onProfile && [
+        'Update profile',
+        'Refresh workshop details and services',
+        BuildingsIcon,
+        onProfile,
+      ],
+    allowed('customers') && [
+      'Find a customer',
+      'Look up a driver and their cars',
+      UsersIcon,
+      () => navigate('customers'),
+    ],
+  ]
+    .filter(Boolean)
+    .slice(0, 4);
+  const stats = [
+    canCustomers && [UsersIcon, 'Customers', data.customers?.length || 0],
+    allowed('bookings') && [CalendarCheckIcon, 'Pending bookings', requests.length],
+    [ClockIcon, 'Upcoming bookings', data.overview?.upcoming ?? upcoming.length],
+    [ClipboardTextIcon, 'Services completed', data.overview?.completed ?? 0],
+    allowed('invoicing') &&
+      data.overview?.invoiceTotals && [
+        FileTextIcon,
+        'Awaiting payment',
+        euro(data.overview.invoiceTotals.unpaid),
+      ],
+  ]
+    .filter(Boolean)
+    .slice(0, 4);
   return (
-    <div className="gx-home">
-      <article className="dash-tile dash-attention">
-        <h2>Needs attention</h2>
-        {items.length ? (
-          <ul>
-            {items.map(([target, label, urgent]) => (
-              <li key={target}>
-                <a href={`#${target}`} className={urgent ? 'late' : ''}>
-                  <span className="gx-dot" aria-hidden="true" />
-                  <span>{label}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="dash-help">All clear. Nothing is waiting on you right now.</p>
-        )}
-      </article>
-      <article className="dash-tile gx-today">
-        <h2>Today</h2>
-        {todays.length ? (
-          <ul>
-            {todays.slice(0, 6).map((b) => (
-              <li key={b.id}>
-                <strong>{clock(b.starts_at)}</strong>
-                <span>{`${b.service} · ${b.driver_name}`}</span>
-                <small>
-                  {b.status === 'pending'
-                    ? 'Waiting for approval'
-                    : `${b.make} ${b.model} · ${b.registration}`}
-                </small>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="dash-help">No appointments today.</p>
-        )}
-      </article>
-      <article className="dash-tile gx-quick">
-        <h2>Quick actions</h2>
-        <div>
-          {actions.map(([label, run]) => (
-            <button key={label} type="button" className="dash-secondary" onClick={run}>
-              {label}
+    <div className="md-gh">
+      {garageName && (
+        <section className="md-card md-gh-head">
+          <div>
+            <h2>{garageName}</h2>
+            {garageAddress && <p>{garageAddress}</p>}
+          </div>
+          {allowed('services') && onProfile && (
+            <button className="md-ghost md-small" onClick={onProfile}>
+              <PencilSimpleIcon size={15} /> Edit profile
+            </button>
+          )}
+        </section>
+      )}
+      {actions.length > 0 && (
+        <div className="md-gh-actions">
+          {actions.map(([title, text, Icon, run]) => (
+            <button key={title} type="button" className="md-card md-gh-action" onClick={run}>
+              <span className="md-gh-aicon">
+                <Icon size={18} />
+              </span>
+              <strong>{title}</strong>
+              <small>{text}</small>
             </button>
           ))}
         </div>
-      </article>
-      <article className="dash-tile gx-activity">
-        <h2>Recent activity</h2>
-        {feed.items?.length ? (
+      )}
+      <div className="md-gh-stats">
+        {stats.map(([Icon, label, value]) => (
+          <div key={label} className="md-card md-gh-stat">
+            <span className="md-gh-stat-top">
+              <span className="md-gh-aicon is-small">
+                <Icon size={16} />
+              </span>
+              <span>{label}</span>
+            </span>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+      <section className="md-gh-attn">
+        <h2>
+          <WarningCircleIcon size={20} /> Needs your attention
+        </h2>
+        {items.length ? (
           <ul>
-            {feed.items.slice(0, 5).map((item) => (
-              <li key={item.id}>
-                <a href={item.link}>
-                  <strong>{item.title}</strong>
-                  <small>{`${item.body} · ${day(item.at)}`}</small>
-                </a>
+            {items.map(([target, title, detail, Icon, button]) => (
+              <li key={target} className="md-card">
+                <span className="md-gh-aicon">
+                  <Icon size={18} />
+                </span>
+                <div>
+                  <p>
+                    <strong>{title}</strong>
+                    <span className="md-gh-pill">Action needed</span>
+                  </p>
+                  <small>{detail}</small>
+                </div>
+                <button className="md-primary md-small" onClick={() => navigate(target)}>
+                  {button}
+                </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="dash-help">Bookings, messages and payments will show up here.</p>
+          <p className="md-card md-gh-clear">
+            <CheckCircleIcon size={18} /> All clear. Nothing is waiting on you right now.
+          </p>
         )}
-      </article>
+      </section>
+      <div className="md-gh-grid">
+        <section className="md-card md-gh-panel">
+          <div className="md-gh-panel-head">
+            <h2>
+              <ClockIcon size={20} /> Upcoming
+            </h2>
+            {allowed('bookings') && (
+              <button className="md-primary md-small" onClick={() => navigate('bookings')}>
+                All bookings
+              </button>
+            )}
+          </div>
+          {upcoming.length ? (
+            <ul className="md-gh-up">
+              {upcoming.map((b) => (
+                <li key={b.id}>
+                  <span className="md-gh-date">
+                    <small>
+                      {new Date(iso(b.starts_at)).toLocaleDateString(loc(), {
+                        month: 'short',
+                        timeZone: 'Europe/Helsinki',
+                      })}
+                    </small>
+                    <strong>
+                      {new Date(iso(b.starts_at)).toLocaleDateString(loc(), {
+                        day: 'numeric',
+                        timeZone: 'Europe/Helsinki',
+                      })}
+                    </strong>
+                  </span>
+                  <div>
+                    <strong>{b.service}</strong>
+                    <small>
+                      <span>{b.driver_name}</span>
+                      <span> · </span>
+                      <span>{`${b.make} ${b.model} · ${b.registration}`}</span>
+                    </small>
+                    {b.status === 'pending' && (
+                      <span className="md-gh-pill">Waiting for approval</span>
+                    )}
+                  </div>
+                  <span className="md-gh-time">
+                    <strong>{clock(b.starts_at)}</strong>
+                    <small>{inDays(b.starts_at)}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="md-muted md-gh-none">No upcoming bookings.</p>
+          )}
+        </section>
+        <section className="md-card md-gh-panel">
+          <div className="md-gh-panel-head">
+            <h2>
+              <TrendUpIcon size={20} /> Recent activity
+            </h2>
+          </div>
+          {feed.items?.length ? (
+            <ul className="md-gh-feed">
+              {feed.items.slice(0, 6).map((item) => (
+                <li key={item.id}>
+                  <a href={item.link}>
+                    <span className="md-gh-ficon">
+                      <BellIcon size={16} />
+                    </span>
+                    <div>
+                      <strong>{item.title}</strong>
+                      <small>{item.body}</small>
+                    </div>
+                    <span className="md-gh-ftime">{day(item.at)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="md-muted md-gh-none">
+              Bookings, messages and payments will show up here.
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

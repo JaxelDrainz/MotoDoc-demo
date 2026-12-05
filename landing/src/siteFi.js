@@ -177,6 +177,10 @@ Jos haluat kopion tiedoistasi tai tilisi poistettavaksi, katso [tietosuojaselost
 export const fiStrings = {
   'Plan service': 'Suunnittele huolto',
   'in {x} days': '{x} päivän päästä',
+  '{x} booking requests': '{x} varauspyyntöä',
+  '{x} cars': '{x} autoa',
+  '{x} messages': '{x} viestiä',
+  '{x} reviews': '{x} arvostelua',
   '{x} garages · Nearest first': '{x} korjaamoa · lähimmät ensin',
   '{x} garages': '{x} korjaamoa',
   '+{x} more': '+{x} lisää',
@@ -3537,6 +3541,27 @@ export const fiStrings = {
   'No offers yet. Nearby garages can respond to this request.':
     'Ei vielä tarjouksia. Lähikorjaamot voivat vastata tähän pyyntöön.',
   'Nothing here yet': 'Täällä ei ole vielä mitään',
+  'Cars ready for pickup': 'Autoja valmiina noudettavaksi',
+  'Messages waiting for your reply': 'Viestejä odottaa vastaustasi',
+  'Reviews waiting for your reply': 'Arvosteluja odottaa vastaustasi',
+  'Review requests': 'Käsittele pyynnöt',
+  'Approve incoming bookings and changes': 'Hyväksy saapuvat varaukset ja muutokset',
+  'Book a customer in yourself': 'Varaa asiakkaalle aika itse',
+  'Issue bills for finished jobs': 'Laskuta valmiit työt',
+  'Manage team': 'Hallitse tiimiä',
+  'Invite staff and set access levels': 'Kutsu henkilöstöä ja määritä käyttöoikeudet',
+  'Update profile': 'Päivitä profiili',
+  'Refresh workshop details and services': 'Päivitä korjaamon tiedot ja palvelut',
+  'Look up a driver and their cars': 'Hae autoilija ja hänen autonsa',
+  'Pending bookings': 'Odottavat varaukset',
+  'Needs your attention': 'Vaatii huomiotasi',
+  'Action needed': 'Toimenpide tarvitaan',
+  'All bookings': 'Kaikki varaukset',
+  '1 booking request': '1 varauspyyntö',
+  '1 car': '1 auto',
+  '1 overdue invoice': '1 erääntynyt lasku',
+  '1 message': '1 viesti',
+  '1 review': '1 arvostelu',
 };
 
 export const fiGlossary = [
