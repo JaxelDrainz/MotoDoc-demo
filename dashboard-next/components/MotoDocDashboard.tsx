@@ -126,6 +126,12 @@ export interface MotoDocDashboardProps {
 
 const tabs = ['Overview', 'Service History', 'Bookings', 'Messages'] as const;
 type Tab = (typeof tabs)[number];
+const tabIntro: Record<Tab, string> = {
+  Overview: 'Your car’s condition, next service and garage at a glance.',
+  'Service History': 'Every service and repair on this car.',
+  Bookings: 'Your upcoming and past garage visits.',
+  Messages: 'Your conversations with the garage.',
+};
 type DialogKind = 'manage' | 'message' | 'call' | 'profile' | 'condition' | null;
 const outlineButton =
   'md-action inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#087658] px-3.5 py-2 text-sm font-medium text-[#087658] transition-colors hover:bg-[#eaf6f0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#087658] disabled:cursor-wait disabled:opacity-60';
@@ -563,6 +569,10 @@ export default function MotoDocDashboard({
       </header>
 
       <main className="mx-auto max-w-[1104px] px-5 pb-12 pt-7 sm:pt-[44px] min-[1180px]:px-0">
+        <header className="md-car-head">
+          <h1>{tab}</h1>
+          <p>{tabIntro[tab]}</p>
+        </header>
         {vehicle ? (
           <section
             key={vehicle.id}
@@ -572,9 +582,9 @@ export default function MotoDocDashboard({
           >
             <PixelFill active={heroPixels.active} corner />
             <div className="relative z-10 px-7 pb-6 pt-8 sm:px-12 md:py-[59px] lg:pl-[101px] lg:pr-0">
-              <h1 className="text-[27px] font-semibold leading-tight tracking-[-0.04em] sm:text-[30px]">
+              <h2 className="text-[27px] font-semibold leading-tight tracking-[-0.04em] sm:text-[30px]">
                 {vehicle.name}
-              </h1>
+              </h2>
               <p className="mt-1 text-[18px] leading-7 text-[#626a72]">
                 {vehicle.registration} · {number.format(vehicle.mileage)} km
               </p>
@@ -625,7 +635,7 @@ export default function MotoDocDashboard({
           </section>
         ) : (
           <section className="rounded-3xl border border-[#d7dce0] bg-white p-8">
-            <h1 className="text-2xl font-semibold">Your vehicles</h1>
+            <h2 className="text-2xl font-semibold">Your vehicles</h2>
             <p className="mt-2 text-slate-600">No vehicles have been added to this account.</p>
             <a className={`${outlineButton} mt-5`} href={`${appHref}#vehicles`}>
               <CarFront size={17} aria-hidden="true" />

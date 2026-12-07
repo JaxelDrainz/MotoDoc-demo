@@ -3686,6 +3686,11 @@ export const fiStrings = {
   'We have a free slot before your katsastus. Does this time suit you?':
     'Meillä on vapaa aika ennen katsastustasi. Sopiiko tämä aika?',
   'Winter tyres are in the boot.': 'Talvirenkaat ovat tavaratilassa.',
+  'Your car’s condition, next service and garage at a glance.':
+    'Autosi kunto, seuraava huolto ja korjaamo yhdellä silmäyksellä.',
+  'Every service and repair on this car.': 'Kaikki tämän auton huollot ja korjaukset.',
+  'Your upcoming and past garage visits.': 'Tulevat ja menneet korjaamokäyntisi.',
+  'Your conversations with the garage.': 'Keskustelusi korjaamon kanssa.',
 };
 
 export const fiGlossary = [

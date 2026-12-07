@@ -2,6 +2,7 @@
 @import '@fontsource-variable/inter';
 @import './motion.css';
 @import './polish.css';
+@import './reference.css';
 @theme {
   --font-sans: 'Inter Variable', Inter, sans-serif;
 }

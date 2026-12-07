@@ -1,0 +1,258 @@
+/* The car dashboard in the same look as the main MotoDoc app and the reference design:
+   DM Sans, white page, light grey borders, 12px cards, MotoDoc green #1a9e51. */
+@import '@fontsource/dm-sans/400.css';
+@import '@fontsource/dm-sans/500.css';
+@import '@fontsource/dm-sans/600.css';
+@import '@fontsource/dm-sans/700.css';
+
+html body,
+html body .md-connected,
+html body .md-connected :is(button, select, input, textarea) {
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+html body,
+html body .md-connected.bg-\[\#f4f8fa\] {
+  background: #fff;
+}
+
+/* Top bar */
+html body .md-connected > header {
+  border-color: #e7ebee;
+}
+html body .md-connected > header > div {
+  min-height: 64px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+html body .md-connected .md-brand-link span {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+html body .md-connected [role='tab'] {
+  font-size: 14px;
+  font-weight: 500;
+  padding-bottom: 6px;
+}
+html body .md-connected [role='tab'][aria-selected='true'] {
+  color: #1a9e51;
+  font-weight: 600;
+}
+html body .md-connected [role='tab']:hover {
+  color: #1a9e51;
+}
+html body .md-connected [role='tab']::after {
+  background: #1a9e51;
+}
+html body .md-connected select {
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+/* Page title, like every page in the main app */
+.md-car-head {
+  margin: 0 0 24px;
+}
+.md-car-head h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+  color: #171c18;
+}
+.md-car-head p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6b7280;
+}
+html body .md-connected main {
+  padding-top: 32px;
+}
+
+/* Borders, corners and cards */
+html body .md-connected
+  :is(
+    .border-\[\#dce1e5\],
+    .border-\[\#d7dce0\],
+    .border-\[\#d7dcd6\],
+    .border-\[\#d3d9dd\],
+    .border-\[\#e3e8e6\],
+    .border-\[\#cde3d8\],
+    .border-slate-300,
+    .border-slate-200
+  ) {
+  border-color: #e7ebee;
+}
+html body .md-connected main :is(.rounded-3xl, .rounded-2xl, .rounded-xl):not(.md-empty-art) {
+  border-radius: 12px;
+}
+html body .md-connected .md-pixel-canvas {
+  display: none;
+}
+html body .md-connected .md-service-card {
+  padding: 24px;
+}
+html body .md-connected .md-service-card h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+html body .md-connected .md-service-card:hover {
+  border-color: #e7ebee;
+  box-shadow: 0 1px 3px rgb(16 24 40 / 6%);
+}
+html body .md-connected .md-health-card {
+  min-height: 0;
+}
+html body .md-connected .md-health-card > div:first-of-type {
+  padding: 32px;
+}
+html body .md-connected .md-health-card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html body .md-connected .md-health-card h2 + p {
+  font-size: 14px;
+  color: #6b7280;
+}
+html body .md-connected .md-reading > div:first-child {
+  font-size: 14px;
+}
+
+/* Green accents */
+html body .md-connected :is(.text-\[\#087658\], .hover\:text-\[\#087658\]:hover) {
+  color: #1a9e51;
+}
+html body .md-connected .bg-\[\#087658\],
+html body .md-connected .bg-\[\#0b7b5b\] {
+  background-color: #1a9e51;
+}
+html body .md-connected :is(.bg-\[\#eaf6f0\], .hover\:bg-\[\#eaf6f0\]:hover) {
+  background-color: #e8f5ed;
+}
+html body .md-connected .bg-\[\#dcece5\] {
+  background-color: #e7ebee;
+}
+html body .md-connected .md-timeline-item::before {
+  border-color: #1a9e51;
+}
+html body .md-connected .md-kind-confirmed {
+  background: #e8f5ed;
+  color: #158a46;
+}
+
+/* Buttons: outlined like the main app's secondary buttons */
+html body .md-connected .md-action {
+  min-height: 36px;
+  border-radius: 10px;
+  border-color: #e7ebee;
+  background: #fff;
+  color: #171c18;
+  font-weight: 500;
+}
+html body .md-connected .md-action:hover {
+  background: #f6f7f9;
+}
+html body .md-connected .md-action svg {
+  color: #1a9e51;
+}
+html body .md-connected :is(button, a):focus-visible {
+  outline-color: #1a9e51;
+}
+html body .md-connected .md-mobile-nav {
+  border-color: #e7ebee;
+}
+html body .md-connected .md-mobile-nav button[aria-current='page'] {
+  color: #1a9e51;
+  background: #e8f5ed;
+}
+
+/* Dark mode: the same colours as the main app */
+html[data-theme='dark'] body,
+html[data-theme='dark'] .md-connected.bg-\[\#f4f8fa\] {
+  background: #0f1410;
+}
+html[data-theme='dark'] .md-connected .bg-white,
+html[data-theme='dark'] .md-connected .md-action {
+  background-color: #171d18;
+}
+html[data-theme='dark']
+  .md-connected
+  :is(
+    .border-\[\#dce1e5\],
+    .border-\[\#d7dce0\],
+    .border-\[\#d7dcd6\],
+    .border-\[\#d3d9dd\],
+    .border-\[\#e3e8e6\],
+    .border-\[\#cde3d8\],
+    .border-slate-300,
+    .border-slate-200,
+    .md-action
+  ) {
+  border-color: #2a332b;
+}
+html[data-theme='dark'] .md-connected .md-action {
+  color: #e9eee7;
+}
+html[data-theme='dark'] .md-connected .md-action:hover {
+  background-color: #1f2620;
+}
+html[data-theme='dark'] .md-car-head h1 {
+  color: #e9eee7;
+}
+html[data-theme='dark'] .md-car-head p,
+html[data-theme='dark'] .md-connected .md-health-card h2 + p {
+  color: #9ca3af;
+}
+html[data-theme='dark']
+  .md-connected
+  :is(.text-\[\#087658\], .hover\:text-\[\#087658\]:hover, [role='tab'][aria-selected='true']) {
+  color: #4ade80;
+}
+html[data-theme='dark'] .md-connected .bg-\[\#087658\],
+html[data-theme='dark'] .md-connected .bg-\[\#0b7b5b\] {
+  background-color: #1a9e51;
+  color: #fff;
+}
+html[data-theme='dark'] .md-connected :is(.bg-\[\#eaf6f0\], .hover\:bg-\[\#eaf6f0\]:hover) {
+  background-color: #132f1d;
+}
+html[data-theme='dark'] .md-connected .bg-\[\#dcece5\] {
+  background-color: #2a332b;
+}
+html[data-theme='dark'] .md-connected .md-service-card:hover {
+  border-color: #2a332b;
+}
+html[data-theme='dark'] .md-connected .md-kind-confirmed {
+  background: #132f1d;
+  color: #4ade80;
+}
+html[data-theme='dark'] .md-connected .md-mobile-nav {
+  border-color: #2a332b;
+  background: #171d18;
+}
+html[data-theme='dark'] .md-connected .md-mobile-nav button[aria-current='page'] {
+  color: #4ade80;
+  background: #132f1d;
+}
+@media (max-width: 767px) {
+  /* Phones use the bottom bar; match the nav by class because its label gets translated */
+  html body .md-connected > header nav.md-scroll-x {
+    display: none;
+  }
+  html body .md-connected > header > div {
+    column-gap: 8px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  html body .md-connected .md-brand-link span {
+    font-size: 18px;
+  }
+  html body .md-connected .md-brand-link img {
+    width: 34px;
+  }
+}
