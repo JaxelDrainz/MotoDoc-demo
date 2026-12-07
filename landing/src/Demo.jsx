@@ -130,7 +130,7 @@ export function DemoBar({ persona }) {
           onChange={async (event) => {
             setBusy(true);
             try {
-              await enter(event.target.value);
+              await enterDemo(event.target.value);
             } catch (error) {
               toast(error.message, 'error');
               setBusy(false);

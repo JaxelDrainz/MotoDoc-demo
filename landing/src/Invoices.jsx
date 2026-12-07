@@ -486,16 +486,35 @@ export function InvoiceDetail({ invoice: i, isGarage, onClose, onChanged, online
           <InvoiceStatus invoice={i} />
           <strong>{money(t.total)}</strong>
           <span>
-            {i.state === 'paid'
-              ? `Paid ${day(i.paid_at || i.created_at)}`
-              : i.overdue_days
-                ? `${i.overdue_days} days overdue · Due ${day(i.due_date)}`
-                : `Due ${day(i.due_date)}`}
+            {i.state === 'paid' ? (
+              <>
+                <span>Paid</span> <span>{day(i.paid_at || i.created_at)}</span>
+              </>
+            ) : (
+              <>
+                {i.overdue_days > 0 && (
+                  <>
+                    <span>{`${i.overdue_days} days overdue`}</span>
+                    {' · '}
+                  </>
+                )}
+                <span>Due</span> <span>{day(i.due_date)}</span>
+              </>
+            )}
           </span>
         </div>
         {i.state === 'overdue' && (
           <p className="job-banner rose">
-            {`Payment is late. ${i.reminders.length ? `${i.reminders.length} reminder(s) sent — last on ${day(i.reminders.at(-1))}.` : 'No reminder sent yet.'}`}
+            <span>Payment is late.</span>{' '}
+            {i.reminders.length ? (
+              <>
+                <span>{`Reminders sent: ${i.reminders.length}`}</span>
+                {' · '}
+                <span>Last</span> <span>{day(i.reminders.at(-1))}</span>
+              </>
+            ) : (
+              <span>No reminder sent yet.</span>
+            )}
           </p>
         )}
         <div className="inv-parties">
@@ -503,12 +522,18 @@ export function InvoiceDetail({ invoice: i, isGarage, onClose, onChanged, online
             <small>From</small>
             <strong>{i.garage_name}</strong>
             <span>{i.garage_address}</span>
-            <span>{`Business ID ${i.garage_business_id || 'not added yet'}`}</span>
+            <span>
+              <span>Business ID</span> <span>{i.garage_business_id || 'not added yet'}</span>
+            </span>
           </div>
           <div>
             <small>Billed to</small>
             <strong>{i.driver_name}</strong>
-            {i.business_id && <span>{`Business ID ${i.business_id}`}</span>}
+            {i.business_id && (
+              <span>
+                <span>Business ID</span> <span>{i.business_id}</span>
+              </span>
+            )}
             {i.einvoice_address && <span>{`E-invoice ${i.einvoice_address} · ${i.operator}`}</span>}
           </div>
           <div>
@@ -526,12 +551,22 @@ export function InvoiceDetail({ invoice: i, isGarage, onClose, onChanged, online
                 </button>
               )}
             </strong>
-            <span>{`Invoice date ${day(i.created_at)} · Due ${day(i.due_date)}`}</span>
+            <span>
+              <span>Invoice date</span> <span>{day(i.created_at)}</span>
+              {' · '}
+              <span>Due</span> <span>{day(i.due_date)}</span>
+            </span>
             <span>Terms 14 days net</span>
           </div>
         </div>
         <p className="inv-vehicle">
-          {`${i.make} ${i.model} · ${i.registration}${i.mileage ? ` · ${i.mileage.toLocaleString(loc())} km at service` : ''}`}
+          <span>{`${i.make} ${i.model} · ${i.registration}`}</span>
+          {i.mileage ? (
+            <>
+              {' · '}
+              <span>Mileage at service</span> <span>{`${i.mileage.toLocaleString(loc())} km`}</span>
+            </>
+          ) : null}
         </p>
         <p>{i.description}</p>
         <table className="inv-table">
@@ -585,8 +620,12 @@ export function InvoiceDetail({ invoice: i, isGarage, onClose, onChanged, online
         </dl>
         {i.notes && <p className="dash-help">{i.notes}</p>}
         <ol className="inv-timeline">
-          <li>{`Issued ${day(i.created_at)}`}</li>
-          <li>{`Due ${day(i.due_date)}`}</li>
+          <li>
+            <span>Issued</span> <span>{day(i.created_at)}</span>
+          </li>
+          <li>
+            <span>Due</span> <span>{day(i.due_date)}</span>
+          </li>
           {i.reminders.map((r, n) => (
             <li key={r}>{`Reminder ${n + 1} · ${day(r)}`}</li>
           ))}

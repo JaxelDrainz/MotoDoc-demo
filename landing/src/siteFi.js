@@ -177,6 +177,9 @@ Jos haluat kopion tiedoistasi tai tilisi poistettavaksi, katso [tietosuojaselost
 export const fiStrings = {
   'Plan service': 'Suunnittele huolto',
   'in {x} days': '{x} päivän päästä',
+  '{x} days overdue': '{x} päivää myöhässä',
+  'Reminders sent: {x}': 'Muistutuksia lähetetty: {x}',
+  'from €{x}': 'alkaen {x} €',
   'Posted {x} min ago': 'Lähetetty {x} min sitten',
   'Posted {x} h ago': 'Lähetetty {x} h sitten',
   'Posted {x} d ago': 'Lähetetty {x} pv sitten',
@@ -3617,6 +3620,11 @@ export const fiStrings = {
   Covers: 'Kattaa',
   'no cars': 'ei autoja',
   'a year': 'vuodessa',
+  'Choose a garage.': 'Valitse korjaamo.',
+  'Payment is late.': 'Maksu on myöhässä.',
+  Last: 'Viimeisin',
+  'not added yet': 'ei vielä lisätty',
+  'Invoice date': 'Laskun päiväys',
 };
 
 export const fiGlossary = [
