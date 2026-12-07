@@ -19,6 +19,7 @@ import { toast } from './Toasts.jsx';
 import './notifications.css';
 
 import { loc } from './locale.js';
+import { splitDots } from './splitDots.jsx';
 const iconFor = (item) => {
   if (item.type === 'message' || item.type === 'reply-reminder') return ChatCircleIcon;
   if (item.type === 'reminder' || item.type === 'overdue') return ClockCountdownIcon;
@@ -114,7 +115,7 @@ export function NotificationsPage({ feed, onSeen }) {
                       <strong>{item.title}</strong>
                       {unread && <i aria-label="Unread" />}
                     </span>
-                    <span>{item.body}</span>
+                    <span>{splitDots(item.body)}</span>
                     {item.detail && <small>{item.detail}</small>}
                     <small className="notify-meta">
                       <span>{dayKey(item.at) === today ? time(item.at) : date(item.at)}</span>

@@ -5053,3 +5053,11 @@ a:focus-visible {
 :root[data-theme='dark'] .dash-dialog .dash-secondary:hover,
 :root[data-theme='dark'] .dash-dialog .dialog-close:hover { background: #1f2620; }
 :root[data-theme='dark'] .dash-dialog :is(.button, .button-small) { background: #1a9e51; border-color: #1a9e51; color: #fff; }
+
+/* Dark mode: status pills tinted from their own colour, readable danger text */
+:root[data-theme='dark'] .dash-status {
+  background-color: color-mix(in srgb, currentColor 16%, transparent);
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+:root[data-theme='dark'] .md-acct .set-delete.outline,
+:root[data-theme='dark'] .md-acct .set-danger :is(h3, .set-link) { color: #f87171; border-color: #7f1d1d; }

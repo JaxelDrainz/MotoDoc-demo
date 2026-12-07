@@ -26,6 +26,7 @@ import { Status } from './DashParts.jsx';
 import { toast } from './Toasts.jsx';
 
 import { loc } from './locale.js';
+import { splitDots } from './splitDots.jsx';
 const euro = (cents) =>
   new Intl.NumberFormat(loc(), { style: 'currency', currency: 'EUR' }).format(cents / 100);
 const iso = (value) => (value.includes('T') ? value : `${value.replace(' ', 'T')}Z`);
@@ -241,7 +242,9 @@ export function CustomersPanel({ customers, bookings, open, act, services, canRe
                       <ul className="gx-bookings">
                         {theirs.map((b) => (
                           <li key={b.id}>
-                            <span>{`${b.service} · ${day(b.starts_at)}`}</span>
+                            <span>
+                              <span>{b.service}</span> · <span>{day(b.starts_at)}</span>
+                            </span>
                             <Status>{b.status}</Status>
                           </li>
                         ))}
@@ -458,7 +461,11 @@ export function ReviewsPanel({ open }) {
                   ))}
                 </div>
               )}
-              {r.comment && <p className="md-rev-comment">{`“${r.comment}”`}</p>}
+              {r.comment && (
+                <p className="md-rev-comment">
+                  “<span>{r.comment}</span>”
+                </p>
+              )}
               {r.reply ? (
                 <div className="md-rev-reply">
                   <small>Your reply</small>
@@ -768,7 +775,7 @@ export function GarageHome({ data, allowed, navigate, feed, onSchedule, onProfil
                     </span>
                     <div>
                       <strong>{item.title}</strong>
-                      <small>{item.body}</small>
+                      <small>{splitDots(item.body)}</small>
                     </div>
                     <span className="md-gh-ftime">{day(item.at)}</span>
                   </a>

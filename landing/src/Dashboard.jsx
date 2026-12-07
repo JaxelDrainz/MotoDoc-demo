@@ -1402,7 +1402,12 @@ export function Dashboard() {
               </p>
               <p>
                 {time(b.starts_at)}
-                {b.notes && ` · ${b.notes}`}
+                {b.notes && (
+                  <>
+                    {' · '}
+                    <span>{b.notes}</span>
+                  </>
+                )}
               </p>
             </div>
             <div className="dash-row-actions">

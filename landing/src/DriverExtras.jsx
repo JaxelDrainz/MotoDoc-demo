@@ -649,7 +649,9 @@ export function MessagesPanel({ bookings, messages, user, isGarage, send }) {
                   <strong>{isGarage ? b.driver_name : b.garage_name}</strong>
                   {count > 0 && <span className="md-inbox-count">{count}</span>}
                 </span>
-                <span className="md-inbox-sub">{`${b.service} · ${b.registration}`}</span>
+                <span className="md-inbox-sub">
+                  <span>{b.service}</span> · <span>{b.registration}</span>
+                </span>
                 <span className="md-inbox-preview">
                   {last
                     ? `${last.sender_id === user.id ? 'You: ' : ''}${last.body.slice(0, 90)}`

@@ -3625,6 +3625,67 @@ export const fiStrings = {
   Last: 'Viimeisin',
   'not added yet': 'ei vielä lisätty',
   'Invoice date': 'Laskun päiväys',
+  'A practice garage for trying MotoDoc. Everything here is sample data and resets after a day.':
+    'Harjoituskorjaamo MotoDocin kokeilemiseen. Kaikki tiedot ovat esimerkkejä ja nollautuvat vuorokauden kuluttua.',
+  'All done. Keys at the front desk.': 'Valmista. Avaimet ovat vastaanotossa.',
+  'Annual service, member labour rate (2 h)': 'Vuosihuolto, jäsenen tuntihinta (2 h)',
+  'Annual service: oil and filter, brake fluid and cabin filter. No faults found.':
+    'Vuosihuolto: öljy ja suodatin, jarruneste ja raitisilmasuodatin. Ei vikoja.',
+  'Bank transfer': 'Tilisiirto',
+  'Cabin air filter': 'Raitisilmasuodatin',
+  'Compressor looks fine. Cleaning the cabin filter and refilling the gas now.':
+    'Kompressori näyttää hyvältä. Puhdistan nyt raitisilmasuodattimen ja täytän kaasun.',
+  Diagnostics: 'Vianmääritys',
+  'Engine light came on yesterday.': 'Moottorin vikavalo syttyi eilen.',
+  'Engine oil 5W-30 (4 l)': 'Moottoriöljy 5W-30 (4 l)',
+  'Engine oil 5W-30 (5 l)': 'Moottoriöljy 5W-30 (5 l)',
+  'Engine warning light': 'Moottorin vikavalo',
+  'Everything katsastus checks, before you go.':
+    'Kaikki, mitä katsastuksessa tarkistetaan, ennen kuin lähdet.',
+  'Fault codes read and explained.': 'Vikakoodit luetaan ja selitetään.',
+  'Fixed-price oil change once a year (€69)': 'Kiinteähintainen öljynvaihto kerran vuodessa (69 €)',
+  'Gas refill, leak test and cabin filter.': 'Kaasun täyttö, vuototesti ja raitisilmasuodatin.',
+  'Great, I will drop the car off just before.': 'Hienoa, tuon auton juuri ennen.',
+  'Hi John, your winter tyres are booked in. See you on the day.':
+    'Hei John, talvirenkaasi on varattu. Nähdään silloin.',
+  'Includes a full fault-code read and a written summary. Repairs quoted separately.':
+    'Sisältää vikakoodien luvun ja kirjallisen yhteenvedon. Korjaukset tarjotaan erikseen.',
+  'Inspection prep': 'Katsastuksen esitarkastus',
+  'Invite not found.': 'Kutsua ei löytynyt.',
+  'It would be great to see the membership renewal date on the home screen too.':
+    'Olisi hienoa nähdä jäsenyyden uusimispäivä myös etusivulla.',
+  'Katsastus is due next month.': 'Katsastus on ensi kuussa.',
+  'Member. Prefers morning drop-off and a text when the car is ready.':
+    'Jäsen. Tuo auton mieluiten aamulla ja haluaa tekstiviestin, kun auto on valmis.',
+  'Mikko explained everything and the car was ready on time.':
+    'Mikko selitti kaiken ja auto oli valmis ajallaan.',
+  'Mon–Fri 8–17, Sat 10–14': 'ma–pe 8–17, la 10–14',
+  'MotoDoc Demo Garage membership': 'MotoDoc Demo Garagen jäsenyys',
+  'Next oil change': 'Seuraava öljynvaihto',
+  'Oil and filter changed, tyre pressures set.':
+    'Öljy ja suodatin vaihdettu, rengaspaineet säädetty.',
+  'Oil and filter, fluids, brakes and a full check.':
+    'Öljy ja suodatin, nesteet, jarrut ja kattava tarkastus.',
+  'Oil change labour': 'Öljynvaihdon työ',
+  'Oil filter': 'Öljynsuodatin',
+  'Pads, discs and brake fluid checked.': 'Palat, levyt ja jarruneste tarkistetaan.',
+  'Please check the rattle under the car.': 'Tarkistakaa kolina auton alta.',
+  'Priority booking within 5 days': 'Etusija varauksiin 5 päivän sisällä',
+  'Seasonal swap, balancing included.': 'Kausivaihto, tasapainotus sisältyy.',
+  'Switch to winter tyres': 'Vaihda talvirenkaat',
+  'Synthetic oil and a new filter.': 'Synteettinen öljy ja uusi suodatin.',
+  'Thanks John, see you for the winter tyres!': 'Kiitos John, nähdään talvirenkaiden merkeissä!',
+  'The air smells a bit musty.': 'Ilma haisee vähän tunkkaiselta.',
+  'The brakes squeak a little when they are cold.': 'Jarrut vinkuvat vähän kylminä.',
+  'The brakes squeak when I slow down, mostly in the mornings. Could you check them this week?':
+    'Jarrut vinkuvat hidastaessa, lähinnä aamuisin. Voisitteko tarkistaa ne tällä viikolla?',
+  'The engine light came on this morning and the car feels a bit slower. No strange noises.':
+    'Moottorin vikavalo syttyi tänä aamuna ja auto tuntuu vähän hitaammalta. Ei outoja ääniä.',
+  'The engine light is orange, not red, if that helps.':
+    'Vikavalo on oranssi, ei punainen, jos se auttaa.',
+  'We have a free slot before your katsastus. Does this time suit you?':
+    'Meillä on vapaa aika ennen katsastustasi. Sopiiko tämä aika?',
+  'Winter tyres are in the boot.': 'Talvirenkaat ovat tavaratilassa.',
 };
 
 export const fiGlossary = [
