@@ -5061,3 +5061,112 @@ a:focus-visible {
 }
 :root[data-theme='dark'] .md-acct .set-delete.outline,
 :root[data-theme='dark'] .md-acct .set-danger :is(h3, .set-link) { color: #f87171; border-color: #7f1d1d; }
+
+/* Sign-in and sign-up, like the reference: a plain green panel on the left, an open form on the right */
+.auth-page .auth-card-top {
+  display: none;
+}
+.auth-page .auth-card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 8px 0;
+  width: 100%;
+  max-width: 448px;
+}
+.auth-page .auth-card h1 {
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  line-height: 1.25;
+}
+.auth-page .auth-description {
+  margin-top: 4px;
+  font-size: 15px;
+  color: #6b7280;
+}
+.auth-page .auth-mode-tabs {
+  margin: 0 0 28px;
+}
+.auth-page .auth-roles label {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 84px;
+  padding: 16px;
+  border: 2px solid #e7ebee;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #6b7280;
+}
+.auth-page .auth-roles label.selected {
+  border-color: #1a9e51;
+  background: rgb(26 158 81 / 6%);
+  color: #1a9e51;
+}
+.auth-page .auth-field input {
+  border-color: #e7ebee;
+  border-radius: 10px;
+  background: #fff;
+}
+.auth-page .auth-field input:focus {
+  border-color: #1a9e51;
+  box-shadow: 0 0 0 3px rgb(26 158 81 / 18%);
+  outline: 0;
+}
+.auth-page .auth-card .auth-submit {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  background: #1a9e51;
+  border-color: #1a9e51;
+  color: #fff;
+  font-weight: 600;
+}
+.auth-page .auth-card .auth-submit:hover:not(:disabled) {
+  background: #158a46;
+  border-color: #158a46;
+}
+.auth-page .auth-switch a {
+  color: #1a9e51;
+  font-weight: 600;
+}
+@media (min-width: 1001px) {
+  .auth-page .auth-story,
+  .auth-page[data-role='garage'] .auth-story {
+    justify-content: center;
+    align-items: flex-start;
+    padding: 48px max(48px, calc(25% - 224px));
+    background: #1a9e51;
+  }
+  .auth-page .auth-story > * {
+    max-width: 448px;
+    margin-left: 0;
+    padding-left: 0;
+  }
+  .auth-page .auth-story h2 {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 36px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-top: 16px;
+  }
+  .auth-page .auth-story p {
+    margin-top: 16px;
+    font-size: 18px;
+    color: rgb(255 255 255 / 75%);
+  }
+  .auth-page .auth-story .eyebrow {
+    color: rgb(255 255 255 / 80%);
+  }
+}
+@media (max-width: 1000px) {
+  /* The reference shows only the form on phones */
+  .auth-page .auth-story {
+    display: none;
+  }
+}
