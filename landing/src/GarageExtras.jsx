@@ -94,7 +94,15 @@ export function recordDialog(open, customers, services, preset = {}) {
   });
 }
 
-export function CustomersPanel({ customers, bookings, open, act, services, canRecord }) {
+export function CustomersPanel({
+  customers,
+  bookings,
+  open,
+  act,
+  services,
+  canRecord,
+  canInvite = true,
+}) {
   const [query, setQuery] = useState(''),
     [filter, setFilter] = useState('all'),
     [expanded, setExpanded] = useState('');
@@ -126,9 +134,11 @@ export function CustomersPanel({ customers, bookings, open, act, services, canRe
           <h1>Customers</h1>
           <p>MotoDoc users who have booked with you and your members.</p>
         </div>
-        <a className="md-primary" href="#refer">
-          <PlusIcon size={16} weight="bold" /> Invite customers
-        </a>
+        {canInvite && (
+          <a className="md-primary" href="#refer">
+            <PlusIcon size={16} weight="bold" /> Invite customers
+          </a>
+        )}
       </header>
       <label className="md-search md-cust-search">
         <MagnifyingGlassIcon size={16} aria-hidden="true" />

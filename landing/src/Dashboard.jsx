@@ -2808,6 +2808,7 @@ export function Dashboard() {
               act={act}
               services={data['garage/profile']?.services || []}
               canRecord={allowed('records')}
+              canInvite={allowed('memberships')}
             />
           ) : (
             <Empty
