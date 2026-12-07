@@ -720,9 +720,8 @@ export function AdminConsole() {
       </aside>
       <main className="dash-main" key={key}>
         {me.demo && <DemoBar persona={me.demo} />}
-        <header className="dash-page-header">
+        <header className="md-page-head md-generic-head">
           <div>
-            <span className="eyebrow">MOTODOC ADMIN</span>
             <h1>{title}</h1>
             <p>
               {me.demo
