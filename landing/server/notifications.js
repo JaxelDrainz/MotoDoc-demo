@@ -41,6 +41,13 @@ const areaFor = (item) => {
   return 'overview';
 };
 
+// Old news stays in the app but is not emailed, so a spell without working email (or a
+// new provider) never ends in a burst of outdated messages. Dated reminders count from
+// their due date, everything else from when it happened.
+const EMAIL_WINDOW = 3 * DAY;
+export const tooOldToEmail = (item, time) =>
+  Date.parse(item.due_date || item.at) + (item.due_date ? DAY : 0) < time - EMAIL_WINDOW;
+
 export function registerNotifications(app, ctx) {
   const {
     one,
@@ -212,6 +219,7 @@ export function registerNotifications(app, ctx) {
       item.id,
     );
     if (existing) return existing.status;
+    if (tooOldToEmail(item, clock())) return '';
     const status = user.demo_world
       ? 'demo'
       : (await mailer({

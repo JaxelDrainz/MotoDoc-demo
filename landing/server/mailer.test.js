@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from './app.js';
 import { emailProvider } from './mailer.js';
+import { publicOrigin } from '../api/index.js';
+import { tooOldToEmail } from './notifications.js';
 
 test('email provider: Brevo, Resend, or none', async () => {
   const calls = [];
@@ -113,4 +115,20 @@ test('password reset and team invites are emailed when a provider is set', async
   const again = await call(`/api/team/invites/${invite.data.code}/resend`, {});
   assert.equal(again.data.emailed, true);
   assert.equal(sent.length, 3);
+});
+
+test('email links use the live site, and old news is not emailed', () => {
+  const req = { headers: { host: 'app-abc123.vercel.app' } };
+  const live = { VERCEL_ENV: 'production', VERCEL_PROJECT_PRODUCTION_URL: 'app.vercel.app' };
+  assert.equal(publicOrigin(req, live), 'https://app.vercel.app');
+  assert.equal(publicOrigin(req, { ...live, APP_ORIGIN: 'https://a.test' }), 'https://a.test');
+  assert.equal(
+    publicOrigin(req, { ...live, VERCEL_ENV: 'preview' }),
+    'https://app-abc123.vercel.app',
+  );
+  const time = Date.parse('2026-12-12T06:00:00Z');
+  assert.equal(tooOldToEmail({ at: '2026-12-11T06:00:00Z' }, time), false);
+  assert.equal(tooOldToEmail({ at: '2026-11-16T06:00:00Z' }, time), true);
+  assert.equal(tooOldToEmail({ at: '2026-12-01T06:00:00Z', due_date: '2026-12-15' }, time), false);
+  assert.equal(tooOldToEmail({ at: '2026-11-01T06:00:00Z', due_date: '2026-11-15' }, time), true);
 });

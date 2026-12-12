@@ -2,6 +2,12 @@ import { createApp } from '../server/app.js';
 
 let appPromise;
 
+// Links in emails must open the live site. The daily scheduler calls a deployment's own
+// address, so the request host is only a fallback for preview deployments.
+export const publicOrigin = (req, env = process.env) =>
+  env.APP_ORIGIN ||
+  `https://${(env.VERCEL_ENV === 'production' && env.VERCEL_PROJECT_PRODUCTION_URL) || req.headers.host}`;
+
 export default async function handler(req, res) {
   const path = req.query?.path;
   if (typeof path !== 'string' || !/^[a-zA-Z0-9/_.-]+$/.test(path) || path.includes('..')) {
@@ -10,7 +16,7 @@ export default async function handler(req, res) {
   try {
     appPromise ||= createApp({
       production: true,
-      appOrigin: process.env.APP_ORIGIN || `https://${req.headers.host}`,
+      appOrigin: publicOrigin(req),
     }).then((result) => result.app);
     const app = await appPromise;
 
