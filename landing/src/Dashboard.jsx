@@ -1496,36 +1496,46 @@ export function Dashboard() {
         </p>
       </main>
     );
-  const whatsNew = !isStaff && !hiddenNews.includes(user.role) && (
+  const hideNews = () => {
+    const next = [...hiddenNews, user.role];
+    setHiddenNews(next);
+    try {
+      localStorage.setItem(`motodoc-whats-new-${WHATS_NEW_VERSION}`, JSON.stringify(next));
+    } catch {}
+  };
+  const garageNews = isGarage && !isStaff && !hiddenNews.includes(user.role) && (
+    <p className="md-day-news">
+      <strong>New in MotoDoc</strong>
+      {WHATS_NEW.garage.map(([target, title]) => (
+        <a key={title} href={`#${target}`}>
+          {title}
+        </a>
+      ))}
+      <button type="button" className="dash-text-button" onClick={hideNews}>
+        Got it
+      </button>
+    </p>
+  );
+  const whatsNew = !isGarage && !hiddenNews.includes(user.role) && (
     <article className="dash-tile dash-whats-new">
       <div className="dash-whats-new-head">
         <div>
           <span className="eyebrow">What’s new</span>
           <h2>New in MotoDoc</h2>
         </div>
-        <button
-          type="button"
-          className="dash-text-button"
-          onClick={() => {
-            const next = [...hiddenNews, user.role];
-            setHiddenNews(next);
-            try {
-              localStorage.setItem(`motodoc-whats-new-${WHATS_NEW_VERSION}`, JSON.stringify(next));
-            } catch {}
-          }}
-        >
+        <button type="button" className="dash-text-button" onClick={hideNews}>
           Got it
         </button>
       </div>
       <ul>
-        {WHATS_NEW[isGarage ? 'garage' : 'driver']
+        {WHATS_NEW.driver
           .filter(([target]) => target !== 'mechanic' || isMember)
           .map(([target, title, text]) => (
             <li key={title}>
               <a
                 href={`#${target}`}
                 onClick={(e) => {
-                  if (!isGarage && target === 'bookings') {
+                  if (target === 'bookings') {
                     e.preventDefault();
                     book();
                   }
@@ -1684,7 +1694,7 @@ export function Dashboard() {
       </aside>
       <main className="dash-main" key={selected}>
         {user.demo && <DemoBar persona={user.demo} />}
-        {selected === 'overview' && (
+        {selected === 'overview' && !isGarage && (
           <header className="md-today">
             <p>
               {new Date().toLocaleDateString(loc(), {
@@ -1760,9 +1770,7 @@ export function Dashboard() {
 
         {selected === 'overview' && (
           <>
-            {isGarage && whatsNew}
-            {!isStaff && <SetupChecklist user={user} data={data} navigate={navigate} />}
-            {isGarage && <AvailabilityCard canEdit={allowed('bookings')} />}
+            {!isGarage && <SetupChecklist user={user} data={data} navigate={navigate} />}
             {isGarage && (
               <GarageHome
                 data={data}
@@ -1770,8 +1778,14 @@ export function Dashboard() {
                 navigate={navigate}
                 feed={notificationFeed}
                 onSchedule={scheduleForCustomer}
-                onProfile={data['garage/profile'] ? profile : null}
-                isOwner={!isStaff}
+                onOpen={openDetails}
+                top={
+                  <>
+                    <AvailabilityCard canEdit={allowed('bookings')} />
+                    {!isStaff && <SetupChecklist user={user} data={data} navigate={navigate} />}
+                  </>
+                }
+                news={garageNews}
               />
             )}
             {!isGarage &&

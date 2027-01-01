@@ -2,7 +2,6 @@ import { Loading } from './Feedback.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CalendarCheckIcon,
-  CalendarXIcon,
   ClockIcon,
   CrownIcon,
   CurrencyEurIcon,
@@ -277,7 +276,7 @@ export function AvailabilityCard({ canEdit }) {
     }
   };
   return (
-    <article className="dash-tile gt-availability">
+    <article className="gt-availability">
       <label className="gt-online">
         <input
           type="checkbox"
@@ -303,12 +302,12 @@ export function AvailabilityCard({ canEdit }) {
       </span>
       <div className="gt-actions">
         {canEdit && (
-          <button type="button" className="dash-secondary" onClick={() => setDialog('hours')}>
-            <ClockIcon size={16} /> Business hours
+          <button type="button" className="dash-text-button" onClick={() => setDialog('hours')}>
+            Business hours
           </button>
         )}
-        <button type="button" className="dash-secondary" onClick={() => setDialog('blocked')}>
-          <CalendarXIcon size={16} /> {`Blocked days (${state.blocked.length})`}
+        <button type="button" className="dash-text-button" onClick={() => setDialog('blocked')}>
+          {`Blocked days (${state.blocked.length})`}
         </button>
       </div>
       {dialog === 'hours' && (
