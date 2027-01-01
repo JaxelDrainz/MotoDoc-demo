@@ -3552,19 +3552,25 @@ a:focus-visible {
   align-items: center;
   gap: 8px 12px;
 }
-.md-find-rate {
-  padding: 3px 10px;
-  border: 1px solid rgb(26 158 81 / 0.3);
+.md-find-rate,
+.md-find-member {
+  padding: 5px 12px;
+  border: 1px solid #f0b878;
   border-radius: 999px;
-  background: rgb(26 158 81 / 0.1);
-  font-size: 12px;
-  font-weight: 600;
-  color: #1a9e51;
+  background: #fff1e0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #a84300;
 }
 .md-find-member {
-  font-size: 12px;
-  font-weight: 700;
-  color: #1a9e51;
+  border-color: #138546;
+  background: #138546;
+  color: #fff;
+}
+:root[data-theme='dark'] .md-find-rate {
+  border-color: #7a4a1c;
+  background: #33210f;
+  color: #ffb366;
 }
 .md-find-tags {
   display: flex;

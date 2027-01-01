@@ -185,6 +185,7 @@ export function GarageSheet({ garage: g, member = false }) {
       .catch(() => setReviews(null));
   }, [g.id]);
   const today = WEEKDAYS[(new Date().getDay() + 6) % 7]?.[0];
+  const services = g.menu?.length ? g.menu : (g.services || []).map((name) => ({ name }));
   return (
     <div className="dx-sheet">
       <p className="dx-sheet-meta">
@@ -192,73 +193,97 @@ export function GarageSheet({ garage: g, member = false }) {
           {!g.online ? 'Not taking bookings' : g.open_now ? 'Open now' : 'Closed now'}
         </span>
         {g.verification === 'verified' && <span className="gt-pill open">Verified by MotoDoc</span>}
+        {member && <span className="gt-pill open">You’re a member</span>}
       </p>
       {(g.hourly_rate || g.member_rate) && (
-        <>
-          <h3>Rates</h3>
-          <p>
-            {g.hourly_rate ? `Standard €${g.hourly_rate}/h` : ''}
-            {g.member_rate ? ` · Member €${g.member_rate}/h` : ''}
-            {g.hourly_rate && g.member_rate ? ` (save €${g.hourly_rate - g.member_rate}/h)` : ''}
-          </p>
-        </>
+        <section>
+          <h3>Hourly rates</h3>
+          <div className="dx-rates">
+            {g.hourly_rate && (
+              <div>
+                <small>Normal price</small>
+                <strong>{`€${g.hourly_rate}/h`}</strong>
+              </div>
+            )}
+            {g.member_rate && (
+              <div className="is-member">
+                <small>Member price</small>
+                <strong>{`€${g.member_rate}/h`}</strong>
+              </div>
+            )}
+          </div>
+        </section>
       )}
-      <h3>Contact</h3>
-      <ul className="dx-contact">
-        {g.phone && (
-          <li>
-            <PhoneIcon size={16} />
-            <a href={`tel:${g.phone.replace(/\s/g, '')}`}>{g.phone}</a>
-          </li>
-        )}
-        {g.email && (
-          <li>
-            <EnvelopeSimpleIcon size={16} />
-            <a href={`mailto:${g.email}`}>{g.email}</a>
-          </li>
-        )}
-        <li>
-          <MapPinIcon size={16} />
-          <span>
-            {g.address && g.city && g.address.includes(g.city)
-              ? g.address
-              : [g.address, g.city].filter(Boolean).join(', ')}
-          </span>
-        </li>
-      </ul>
       {g.memberships && !member && (
         <p className="dx-member">
-          <strong>Become a member.</strong> Lower prices, priority booking and seasonal checks.{' '}
-          <a href="#memberships">See plans</a>
+          <strong>Want to pay less?</strong> Join this garage’s membership for member prices and
+          benefits. <a href="#memberships">See plans</a>
         </p>
       )}
-      {g.menu?.length > 0 && (
-        <details>
-          <summary>{`Services and prices (${g.menu.length})`}</summary>
+      {services.length > 0 && (
+        <section>
+          <h3>Services and prices</h3>
           <ul className="dx-menu">
-            {g.menu.map((s) => (
-              <li key={s.id}>
+            {services.map((s) => (
+              <li key={s.id || s.name}>
                 <span>{s.name}</span>
                 <span>
                   {s.price_min_cents != null
                     ? s.price_max_cents != null && s.price_max_cents !== s.price_min_cents
                       ? `€${s.price_min_cents / 100}–${s.price_max_cents / 100}`
                       : `from €${s.price_min_cents / 100}`
-                    : 'Quote'}
+                    : 'Ask for a quote'}
                 </span>
               </li>
             ))}
           </ul>
-        </details>
+        </section>
       )}
-      <details>
-        <summary>
-          {reviews?.count
-            ? `Reviews · ${reviews.average} ★ (${reviews.count})`
-            : 'Reviews · No reviews yet'}
-        </summary>
-        {reviews?.count > 0 && (
+      {g.hours && (
+        <section>
+          <h3>Opening hours</h3>
+          <ul className="dx-menu">
+            {WEEKDAYS.map(([key, label]) => (
+              <li key={key} className={key === today ? 'today' : ''}>
+                <span>{label}</span>
+                <span>
+                  {g.hours[key]?.open ? `${g.hours[key].from}–${g.hours[key].to}` : 'Closed'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section>
+        <h3>Contact</h3>
+        <ul className="dx-contact">
+          {g.phone && (
+            <li>
+              <PhoneIcon size={16} />
+              <a href={`tel:${g.phone.replace(/\s/g, '')}`}>{g.phone}</a>
+            </li>
+          )}
+          {g.email && (
+            <li>
+              <EnvelopeSimpleIcon size={16} />
+              <a href={`mailto:${g.email}`}>{g.email}</a>
+            </li>
+          )}
+          <li>
+            <MapPinIcon size={16} />
+            <span>
+              {g.address && g.city && g.address.includes(g.city)
+                ? g.address
+                : [g.address, g.city].filter(Boolean).join(', ')}
+            </span>
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h3>Reviews</h3>
+        {reviews?.count > 0 ? (
           <>
+            <p>{`${reviews.average} ★ (${reviews.count})`}</p>
             <ul className="dx-breakdown">
               {reviews.breakdown.map(([stars, n]) => (
                 <li key={stars}>
@@ -281,23 +306,10 @@ export function GarageSheet({ garage: g, member = false }) {
               </blockquote>
             ))}
           </>
+        ) : (
+          <p>No reviews yet</p>
         )}
-      </details>
-      {g.hours && (
-        <details>
-          <summary>Opening hours</summary>
-          <ul className="dx-menu">
-            {WEEKDAYS.map(([key, label]) => (
-              <li key={key} className={key === today ? 'today' : ''}>
-                <span>{label}</span>
-                <span>
-                  {g.hours[key]?.open ? `${g.hours[key].from}–${g.hours[key].to}` : 'Closed'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      </section>
     </div>
   );
 }

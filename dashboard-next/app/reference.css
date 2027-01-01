@@ -72,7 +72,9 @@ html body .md-connected main {
 }
 
 /* Borders, corners and cards */
-html body .md-connected
+html
+  body
+  .md-connected
   :is(
     .border-\[\#dce1e5\],
     .border-\[\#d7dce0\],
@@ -87,9 +89,6 @@ html body .md-connected
 }
 html body .md-connected main :is(.rounded-3xl, .rounded-2xl, .rounded-xl):not(.md-empty-art) {
   border-radius: 12px;
-}
-html body .md-connected .md-pixel-canvas {
-  display: none;
 }
 html body .md-connected .md-service-card {
   padding: 24px;

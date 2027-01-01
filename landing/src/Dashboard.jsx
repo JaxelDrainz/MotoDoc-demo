@@ -362,6 +362,10 @@ export function FormDialog({ config, onClose, onSave }) {
         if (busy) e.preventDefault();
         else onClose();
       }}
+      onClick={(e) => {
+        // Links to another page of the app close the pop-up so that page is visible.
+        if (!busy && e.target.closest('a[href^="#"]')) onClose();
+      }}
     >
       <button
         type="button"
@@ -864,13 +868,19 @@ export function Dashboard() {
     setDialog({
       silent: true,
       title: g.name,
-      content: <GarageSheet garage={g} />,
+      content: (
+        <GarageSheet
+          garage={g}
+          member={data?.memberships?.some((m) => m.status === 'active' && m.garage_id === g.id)}
+        />
+      ),
       cancel: 'Close',
       submit: data?.vehicles?.length ? 'Book here' : 'Add a vehicle to book',
       save: async () => {},
       then: () => book(g),
     });
   const isGarage = user?.role === 'garage';
+  const isMember = !isGarage && !!data?.memberships?.some((m) => m.status === 'active');
   const isStaff = isGarage && user?.garageRole !== 'owner';
   const allowed = (area) => !isGarage || !!user?.permissions?.includes(area);
   const load = useCallback(async (account) => {
@@ -966,9 +976,9 @@ export function Dashboard() {
           ['garages', StorefrontIcon, 'Find a garage'],
         ]),
     ['bookings', CalendarBlankIcon, 'Bookings'],
-    ['marketplace', LifebuoyIcon, 'Marketplace'],
+    ['marketplace', LifebuoyIcon, 'Emergency Marketplace'],
     ['messages', ChatCircleIcon, 'Messages'],
-    ...(!isGarage ? [['mechanic', WrenchIcon, 'My mechanic']] : []),
+    ...(isMember ? [['mechanic', WrenchIcon, 'My mechanic']] : []),
     ...(!isGarage && data?.['fuel-day']?.day ? [['fuel-day', GasPumpIcon, 'Fuel Day']] : []),
     ...(isGarage ? [['jobs', ListChecksIcon, 'Jobs']] : []),
     ['history', ClockCounterClockwiseIcon, 'Service history'],
@@ -1508,22 +1518,24 @@ export function Dashboard() {
         </button>
       </div>
       <ul>
-        {WHATS_NEW[isGarage ? 'garage' : 'driver'].map(([target, title, text]) => (
-          <li key={title}>
-            <a
-              href={`#${target}`}
-              onClick={(e) => {
-                if (!isGarage && target === 'bookings') {
-                  e.preventDefault();
-                  book();
-                }
-              }}
-            >
-              <strong>{title}</strong>
-              <span>{text}</span>
-            </a>
-          </li>
-        ))}
+        {WHATS_NEW[isGarage ? 'garage' : 'driver']
+          .filter(([target]) => target !== 'mechanic' || isMember)
+          .map(([target, title, text]) => (
+            <li key={title}>
+              <a
+                href={`#${target}`}
+                onClick={(e) => {
+                  if (!isGarage && target === 'bookings') {
+                    e.preventDefault();
+                    book();
+                  }
+                }}
+              >
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </a>
+            </li>
+          ))}
       </ul>
     </article>
   );
@@ -2196,8 +2208,8 @@ export function Dashboard() {
                     <MagnifyingGlassIcon size={16} aria-hidden="true" />
                     <input
                       type="search"
-                      placeholder="Garage name, city, or service"
-                      aria-label="Search garages"
+                      placeholder="Search for a service, garage or city"
+                      aria-label="Search services and garages"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                     />
@@ -2244,9 +2256,12 @@ export function Dashboard() {
                 {found.length ? (
                   <ul className="md-find-grid">
                     {found.map((g) => {
-                      const services = g.menu?.length
-                        ? g.menu
-                        : g.services.map((name) => ({ name }));
+                      const term = search.trim().toLowerCase();
+                      const hit = (x) => !!term && x.name.toLowerCase().includes(term);
+                      // Services that match the search come first, so they aren't hidden under "+ more".
+                      const services = [
+                        ...(g.menu?.length ? g.menu : g.services.map((name) => ({ name }))),
+                      ].sort((a, b) => hit(b) - hit(a));
                       return (
                         <li key={g.id} className="md-card md-find-card">
                           <button
@@ -3165,6 +3180,7 @@ export function Dashboard() {
       {tourOpen && !isStaff && (
         <GuidedTour
           role={user.role}
+          member={isMember}
           onTarget={setTourTarget}
           onClose={() => {
             setTourOpen(false);

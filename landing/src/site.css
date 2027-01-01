@@ -9,7 +9,6 @@
   opacity: 1 !important;
   transform: none !important;
 }
-.md-no-pixel :is(canvas.pixel-fill, .md-pixel-canvas),
 .md-no-notifications :is(.dash-bell, .md-bell),
 .md-no-darkmode :is(.md-theme-toggle),
 .md-no-google .auth-oauth-section,

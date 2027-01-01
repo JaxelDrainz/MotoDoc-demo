@@ -352,7 +352,6 @@ html[data-theme='dark'] .md-tone-bad {
   animation: none !important;
   transition: none !important;
 }
-.md-no-pixel .md-pixel-canvas,
 .md-no-notifications .md-bell,
 .md-no-darkmode .md-theme-toggle,
 .md-no-reviews .md-rating {

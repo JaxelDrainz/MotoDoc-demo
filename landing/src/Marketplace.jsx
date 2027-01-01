@@ -61,6 +61,12 @@ const localDate = (offset = 0) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+// A custom request is described once; garages see its first line as the title (80 characters max).
+const shortTitle = (text) => {
+  const line = text.trim().split('\n')[0].trim();
+  return line.length > 80 ? `${line.slice(0, 79).trimEnd()}…` : line;
+};
+
 async function shrink(file) {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
@@ -110,7 +116,6 @@ function Wizard({ vehicles, user, onClose, onDone }) {
     [error, setError] = useState('');
   const [form, setForm] = useState({
     choice: '',
-    custom: '',
     vehicle_id: vehicles.length === 1 ? vehicles[0].id : '',
     urgency: 'week',
     preferred_date: localDate(2),
@@ -132,7 +137,7 @@ function Wizard({ vehicles, user, onClose, onDone }) {
     form.choice === 'diagnosis'
       ? 'I don’t know the issue'
       : form.choice === 'custom'
-        ? form.custom.trim()
+        ? shortTitle(form.description)
         : form.choice;
   const car = vehicles.find((v) => v.id === form.vehicle_id);
   const steps = ['What’s wrong', 'Your car', 'When and where', 'Details', 'Check and post'];
@@ -140,8 +145,8 @@ function Wizard({ vehicles, user, onClose, onDone }) {
     () =>
       !form.choice
         ? 'Choose what you need help with.'
-        : form.choice === 'custom' && !form.custom.trim()
-          ? 'Say in a few words what you need.'
+        : form.choice === 'custom' && !form.description.trim()
+          ? 'Describe what you need so garages can quote.'
           : '',
     () => (!form.vehicle_id ? 'Choose the car that needs help.' : ''),
     () =>
@@ -246,17 +251,19 @@ function Wizard({ vehicles, user, onClose, onDone }) {
                   : value}
             </label>
           ))}
-          {form.choice === 'custom' && (
-            <input
-              className="mk-custom"
-              aria-label="What do you need?"
-              placeholder="What do you need?"
-              maxLength={80}
-              value={form.custom}
-              onChange={(e) => set({ custom: e.target.value })}
-            />
-          )}
         </fieldset>
+      )}
+      {step === 0 && form.choice === 'custom' && (
+        <label className="dash-field">
+          Describe what you need
+          <textarea
+            rows={4}
+            maxLength={2000}
+            placeholder="e.g. Fit a tow bar, or replace a cracked wing mirror."
+            value={form.description}
+            onChange={(e) => set({ description: e.target.value })}
+          />
+        </label>
       )}
       {step === 1 &&
         (vehicles.length ? (
@@ -316,16 +323,18 @@ function Wizard({ vehicles, user, onClose, onDone }) {
       )}
       {step === 3 && (
         <>
-          <label className="dash-field">
-            What’s happening?
-            <textarea
-              rows={4}
-              maxLength={2000}
-              placeholder="e.g. The brakes squeak when I slow down."
-              value={form.description}
-              onChange={(e) => set({ description: e.target.value })}
-            />
-          </label>
+          {form.choice !== 'custom' && (
+            <label className="dash-field">
+              What’s happening?
+              <textarea
+                rows={4}
+                maxLength={2000}
+                placeholder="e.g. The brakes squeak when I slow down."
+                value={form.description}
+                onChange={(e) => set({ description: e.target.value })}
+              />
+            </label>
+          )}
           <label className="dash-field">
             Current mileage (km)
             <input
@@ -372,7 +381,7 @@ function Wizard({ vehicles, user, onClose, onDone }) {
       {step === 4 && (
         <dl className="mk-summary">
           <dt>Help with</dt>
-          <dd>{service}</dd>
+          <dd>{form.choice === 'custom' ? 'Custom request' : service}</dd>
           <dt>Car</dt>
           <dd>{car ? `${car.make} ${car.model} · ${car.registration}` : ''}</dd>
           <dt>How soon</dt>
@@ -526,7 +535,7 @@ export function DriverMarketplace({ data, user, open, reload }) {
       <section className="md-card md-em-head">
         <div>
           <span className="md-eyebrow md-dot">Get help fast</span>
-          <h1>Emergency help</h1>
+          <h1>Emergency Marketplace</h1>
           <p>Post an urgent repair request and compare offers from nearby garages.</p>
         </div>
         <button className="md-primary" onClick={() => setWizard(true)}>
@@ -863,7 +872,7 @@ export function GarageMarketplace({ open, data }) {
       <section className="md-card md-em-head">
         <div>
           <span className="md-eyebrow md-dot">Get help fast</span>
-          <h1>Emergency help</h1>
+          <h1>Emergency Marketplace</h1>
           <p>
             Review urgent requests from drivers and send your best quote. If they accept, it’s
             booked straight away.

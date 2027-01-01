@@ -4,7 +4,7 @@ export const PLAN_FEATURES = {
       'Up to 2 cars',
       'Up to 5 bookings a month',
       'Service history and reminders',
-      'Emergency marketplace',
+      'Emergency Marketplace',
     ],
     pro: [
       'Unlimited cars and bookings',

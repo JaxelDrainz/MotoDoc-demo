@@ -55,14 +55,57 @@
   background: var(--mint);
   font-size: 14px;
 }
-.dx-sheet details {
-  border-top: 1px solid var(--line);
-  padding-top: 8px;
+.dx-member a {
+  font-weight: 700;
+  color: var(--green);
+  text-decoration: underline;
 }
-.dx-sheet summary {
-  cursor: pointer;
+.dx-sheet section {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.dx-sheet section h3,
+.dx-sheet section .dx-menu {
+  margin: 0;
+}
+.dx-rates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dx-rates > div {
+  flex: 1 1 140px;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid #f0b878;
+  border-radius: 10px;
+  background: #fff1e0;
+}
+.dx-rates :is(small, strong) {
+  color: #a84300;
+}
+.dx-rates small {
   font-weight: 600;
-  padding: 4px 0;
+}
+.dx-rates strong {
+  font-size: 22px;
+}
+.dx-rates > .is-member {
+  border-color: #138546;
+  background: #138546;
+}
+.dx-rates > .is-member :is(small, strong) {
+  color: #fff;
+}
+:root[data-theme='dark'] .dx-rates > div:not(.is-member) {
+  border-color: #7a4a1c;
+  background: #33210f;
+}
+:root[data-theme='dark'] .dx-rates > div:not(.is-member) :is(small, strong) {
+  color: #ffb366;
 }
 .dx-menu {
   list-style: none;

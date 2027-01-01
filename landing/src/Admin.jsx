@@ -56,7 +56,6 @@ const featureNames = {
 };
 const motionNames = {
   enabled: ['Animations', 'Master switch for every transition and entrance.'],
-  pixelFill: ['Pixel fill', 'The pixel pattern that fills the main cards on hover.'],
   openingScreen: ['Opening screen', 'The logo screen shown once per visit to the account area.'],
   scrollReveal: ['Scroll reveal', 'Landing sections fading in as they scroll into view.'],
 };

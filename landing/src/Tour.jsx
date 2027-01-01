@@ -96,8 +96,14 @@ const garageSteps = [
   ],
 ];
 
-export function GuidedTour({ role, onClose, onTarget }) {
-  const steps = useMemo(() => (role === 'garage' ? garageSteps : driverSteps), [role]);
+export function GuidedTour({ role, member, onClose, onTarget }) {
+  const steps = useMemo(
+    () =>
+      role === 'garage'
+        ? garageSteps
+        : driverSteps.filter(([target]) => target !== 'mechanic' || member),
+    [role, member],
+  );
   const [index, setIndex] = useState(0);
   const dialog = useRef(null);
   const [target, title, description] = steps[index];

@@ -11,7 +11,6 @@ import {
   type ReactNode,
 } from 'react';
 import VehicleImage from './VehicleImage';
-import PixelFill, { usePixelFill } from './PixelFill';
 import { Bell, MileageTrend, SlotPicker, StatusBadge, ThemeToggle } from './DashParts';
 import {
   CircleAlert,
@@ -264,13 +263,8 @@ function Metric({
 }
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
-  const pixels = usePixelFill();
   return (
-    <section
-      {...pixels.handlers}
-      className="md-service-card relative min-w-0 overflow-hidden rounded-xl border border-[#d7dce0] bg-white p-6 sm:p-[30px]"
-    >
-      <PixelFill active={pixels.active} />
+    <section className="md-service-card relative min-w-0 overflow-hidden rounded-xl border border-[#d7dce0] bg-white p-6 sm:p-[30px]">
       <div className="relative flex min-w-0 flex-col">
         <h2 className="mb-3.5 text-[23px] font-semibold leading-8 tracking-[-0.035em]">{title}</h2>
         {children}
@@ -361,7 +355,6 @@ export default function MotoDocDashboard({
   const [error, setError] = useState('');
   const [openedAt] = useState(() => Date.now());
   const dialog = useRef<HTMLDialogElement>(null);
-  const heroPixels = usePixelFill();
   const dialogTitle = useId();
   const tabId = useId();
 
@@ -577,10 +570,8 @@ export default function MotoDocDashboard({
           <section
             key={vehicle.id}
             aria-label="Vehicle health"
-            {...heroPixels.handlers}
             className="md-health-card relative grid min-h-[354px] overflow-hidden rounded-3xl border border-[#d7dcd6] bg-white md:grid-cols-[1fr_1.12fr]"
           >
-            <PixelFill active={heroPixels.active} corner />
             <div className="relative z-10 px-7 pb-6 pt-8 sm:px-12 md:py-[59px] lg:pl-[101px] lg:pr-0">
               <h2 className="text-[27px] font-semibold leading-tight tracking-[-0.04em] sm:text-[30px]">
                 {vehicle.name}

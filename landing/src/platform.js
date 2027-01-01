@@ -12,7 +12,7 @@ export const ADMIN_SECTIONS = [
   ['users', 'Users'],
   ['garages', 'Garages'],
   ['bookings', 'Bookings'],
-  ['marketplace', 'Marketplace'],
+  ['marketplace', 'Emergency Marketplace'],
   ['fuel-day', 'Fuel Day'],
   ['reviews', 'Reviews'],
   ['payments', 'Payments'],
